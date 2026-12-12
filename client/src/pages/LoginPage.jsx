@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
-import { ShieldCheck, LogIn } from 'lucide-react'
+import { LogIn } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useBarangay } from '../context/BarangayContext.jsx'
 import FormField from '../components/common/FormField.jsx'
+import PasswordInput from '../components/common/PasswordInput.jsx'
 
 // Demo accounts for the presentation (the password is the same for all).
 const DEMO_ACCOUNTS = [
@@ -39,7 +40,7 @@ export default function LoginPage() {
     <div className="login-wrap">
       <div className="login-card">
         <div className="login-brand">
-          <ShieldCheck size={36} />
+          <img className="login-seal" src="/images/image.jpg" alt="Official seal of Barangay Cotcot" />
           <div>
             <strong>BDRS</strong>
             <span>{label}</span>
@@ -51,7 +52,7 @@ export default function LoginPage() {
             <input id="email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
           </FormField>
           <FormField label="Password" htmlFor="pw" error={error}>
-            <input id="pw" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <PasswordInput id="pw" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </FormField>
           <button className="btn" type="submit" disabled={busy}><LogIn size={18} /> {busy ? 'Signing in...' : 'Sign in'}</button>
         </form>
@@ -60,17 +61,7 @@ export default function LoginPage() {
           New resident? <Link to="/register">Create an account</Link>
         </p>
 
-        <div>
-          <p className="note" style={{ marginTop: 0 }}>Demo accounts for the presentation:</p>
-          <table className="credentials">
-            <thead><tr><th>Role</th><th>Email</th><th>Password</th></tr></thead>
-            <tbody>
-              {DEMO_ACCOUNTS.map((a) => (
-                <tr key={a.role}><td>{a.role}</td><td><code>{a.email}</code></td><td><code>demo123</code></td></tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+  
       </div>
     </div>
   )

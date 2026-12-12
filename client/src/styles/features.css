@@ -183,6 +183,7 @@
 .login-wrap { min-height: 100%; display: grid; place-items: center; padding: 20px; background: var(--navy); }
 .login-card { background: #fff; border-radius: 14px; padding: 28px; width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
 .login-brand { display: flex; align-items: center; gap: 12px; color: var(--navy); }
+.login-seal { width: 72px; height: 72px; object-fit: contain; flex-shrink: 0; }
 .login-brand strong { display: block; font-size: 22px; }
 .login-brand span { font-size: 13px; color: var(--muted); }
 .login-card .field { margin-bottom: 0; }
@@ -235,3 +236,8 @@
 .item-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #fff; }
 .item-row__main small { display: block; color: var(--muted); }
 .item-row__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+/* Password show/hide */
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 44px; }
+.pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 34px; height: 34px; border: 0; background: transparent; color: var(--muted); border-radius: 6px; cursor: pointer; }
+.pw-toggle:hover { color: var(--navy); background: rgba(0,0,0,.05); }

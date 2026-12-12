@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { ShieldCheck, UserPlus } from 'lucide-react'
+import { UserPlus } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useBarangay } from '../context/BarangayContext.jsx'
 import FormField from '../components/common/FormField.jsx'
+import PasswordInput from '../components/common/PasswordInput.jsx'
 
 // Residents create their own account here. The server always makes it a Resident account.
 export default function RegisterPage() {
@@ -41,7 +42,7 @@ export default function RegisterPage() {
     <div className="login-wrap">
       <div className="login-card">
         <div className="login-brand">
-          <ShieldCheck size={36} />
+          <img className="login-seal" src="/images/image.jpg" alt="Official seal of Barangay Cotcot" />
           <div>
             <strong>BDRS</strong>
             <span>{label}</span>
@@ -58,10 +59,10 @@ export default function RegisterPage() {
             <input id="reg-email" type="email" autoComplete="email" value={form.email} onChange={set('email')} />
           </FormField>
           <FormField label="Password" htmlFor="reg-password" error={errors.password} hint="At least 6 characters.">
-            <input id="reg-password" type="password" autoComplete="new-password" value={form.password} onChange={set('password')} />
+            <PasswordInput id="reg-password" autoComplete="new-password" value={form.password} onChange={set('password')} />
           </FormField>
           <FormField label="Confirm password" htmlFor="reg-confirm" error={errors.confirm}>
-            <input id="reg-confirm" type="password" autoComplete="new-password" value={form.confirm} onChange={set('confirm')} />
+            <PasswordInput id="reg-confirm" autoComplete="new-password" value={form.confirm} onChange={set('confirm')} />
           </FormField>
           {serverError && <div className="form-error" role="alert">{serverError}</div>}
           <button className="btn" type="submit" disabled={busy}><UserPlus size={18} /> {busy ? 'Creating account...' : 'Create account'}</button>

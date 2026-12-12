@@ -5,7 +5,7 @@ The main README shows them.
 
 | File name | What to capture |
 |---|---|
-| `01-login.png` | The login page with the demo accounts |
+| `01-login.png` | The login page |
 | `10-register.png` | The Create an account page |
 | `02-dashboard.png` | The dashboard signed in as Officer (alert banner, statistics) |
 | `03-report-form.png` | The Report Hazard form signed in as Resident, with the pin placed on the map |
