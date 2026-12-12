@@ -51,11 +51,11 @@ A ready-made diagram of the final ERD is in `docs/ERD.png` (and `docs/ERD.svg`).
 - BR-11: A Resident sees only their own reports. A Responder sees only the incidents assigned to them. Officers and Admins see all.
 
 **Incident lifecycle and responders**
-- BR-12: Statuses go in order: Reported, Verified, Assigned, En Route, On Scene, Resolved. They never go backward.
-- BR-13: Only an Officer or Admin verifies a report and assigns a responder (to a Verified report, using an available responder).
-- BR-14: The assigned responder, an Officer, or an Admin dispatches the responder. A responder works on at most one unresolved incident at a time.
-- BR-15: When dispatched, the system gets a road route from the responder's position to the incident. The responder moves along that route (simulated) and the status changes to On Scene on arrival.
-- BR-16: Resolving an incident makes the responder available and sends them back to base along a road route.
+- BR-12: Statuses go in order: Reported, Verified, Assigned, En Route, On Scene, Resolved. They never go backward, with one exception: a responder who declines an assignment sends the incident back to Verified (BR-14).
+- BR-13: Only an Officer or Admin verifies a report and assigns a responder (to a Verified report, using an available responder). Officers do not start, arrive at, or resolve incidents. They see the responder's confirmations.
+- BR-14: The assigned responder must first accept the assignment (the time is stored in `responder_confirmed_at`), or decline it, which returns the incident to Verified so another responder can be assigned. A responder works on at most one unresolved incident at a time.
+- BR-15: Only the assigned responder starts the trip (En Route). The system then gets a road route from the responder's position to the incident, and the responder moves along it (simulated). When the trip ends, the responder confirms arrival, and only then does the status become On Scene.
+- BR-16: Only the assigned responder confirms the incident is resolved. This makes the responder available and sends them back to base along a road route.
 - BR-17: Every status change is stored with its time (the timeline).
 - BR-18: A responder can switch between available and off duty only while not working on an incident.
 
@@ -82,7 +82,7 @@ A ready-made diagram of the final ERD is in `docs/ERD.png` (and `docs/ERD.svg`).
 | RESPONDER_ROUTES | responder_id | responder_id, incident_id (optional) | purpose, path_json, distance_m, duration_s, progress_m |
 | HAZARD_TYPES | hazard_type_id | none | name (unique) |
 | INCIDENT_STATUSES | status_id | none | name (unique), sort_order |
-| **INCIDENTS** (main) | incident_id | reported_by, hazard_type_id, current_status_id, assigned_responder_id (optional) | reference_no (unique), description, urgency, latitude, longitude, location_note, photo_path, created_at, updated_at |
+| **INCIDENTS** (main) | incident_id | reported_by, hazard_type_id, current_status_id, assigned_responder_id (optional) | reference_no (unique), description, urgency, latitude, longitude, location_note, photo_path, responder_confirmed_at (optional), created_at, updated_at |
 | INCIDENT_STATUS_HISTORY | history_id | incident_id, status_id, changed_by (optional) | changed_at |
 | HAZARD_ZONES | zone_id | hazard_type_id, created_by (optional) | name, severity, center, radius_m |
 | EVACUATION_CENTERS | center_id | none | name, address, latitude, longitude, capacity, occupancy, updated_at |
@@ -116,3 +116,141 @@ Not stored because they are calculated: evacuation center status (BR-21), the cu
 | CONTACT_CATEGORIES to EMERGENCY_CONTACTS | one to many | BR-24 |
 
 BARANGAY and EVACUATION_CENTERS have no foreign keys: BARANGAY holds the limits that every location is checked against, and EVACUATION_CENTERS is read on its own.
+
+## 4. ERD diagram (Mermaid)
+
+Paste this into https://mermaid.live to see the diagram, then use "Actions > PNG" to export an image for your report.
+
+```mermaid
+erDiagram
+  ROLES ||--o{ USERS : has
+  ROLES ||--o{ ROLE_PERMISSIONS : grants
+  PERMISSIONS ||--o{ ROLE_PERMISSIONS : "granted by"
+  USERS ||--o| RESPONDERS : "profile of"
+  USERS ||--o{ INCIDENTS : reports
+  HAZARD_TYPES ||--o{ INCIDENTS : classifies
+  HAZARD_TYPES ||--o{ HAZARD_ZONES : classifies
+  USERS ||--o{ HAZARD_ZONES : creates
+  INCIDENT_STATUSES ||--o{ INCIDENTS : "current status"
+  INCIDENTS ||--|{ INCIDENT_STATUS_HISTORY : logs
+  INCIDENT_STATUSES ||--o{ INCIDENT_STATUS_HISTORY : records
+  USERS ||--o{ INCIDENT_STATUS_HISTORY : changes
+  RESPONDERS |o--o{ INCIDENTS : "assigned to"
+  RESPONDERS ||--o| RESPONDER_ROUTES : follows
+  INCIDENTS |o--o{ RESPONDER_ROUTES : "trip to"
+  ALERT_LEVELS ||--o{ ALERT_UPDATES : sets
+  USERS ||--o{ ALERT_UPDATES : issues
+  ALERT_LEVELS ||--o{ BROADCASTS : tags
+  USERS ||--o{ BROADCASTS : writes
+  CONTACT_CATEGORIES ||--o{ EMERGENCY_CONTACTS : groups
+
+  BARANGAY { int barangay_id PK
+             string name
+             string municipality
+             string province
+             decimal center_latitude
+             decimal center_longitude
+             decimal min_latitude
+             decimal max_latitude
+             decimal min_longitude
+             decimal max_longitude
+             text boundary_geojson }
+  ROLES { int role_id PK
+          string role_name UK }
+  PERMISSIONS { int permission_id PK
+                string permission_key UK
+                string label }
+  ROLE_PERMISSIONS { int role_id PK,FK
+                     int permission_id PK,FK }
+  USERS { int user_id PK
+          int role_id FK
+          string full_name
+          string email UK
+          string password_hash
+          datetime created_at }
+  RESPONDERS { int responder_id PK
+               int user_id FK
+               string name
+               string unit_type
+               boolean is_available
+               decimal home_latitude
+               decimal home_longitude
+               decimal last_latitude
+               decimal last_longitude
+               datetime last_location_at }
+  RESPONDER_ROUTES { int responder_id PK,FK
+                     int incident_id FK
+                     string purpose
+                     text path_json
+                     int distance_m
+                     int duration_s
+                     decimal progress_m
+                     datetime created_at }
+  HAZARD_TYPES { int hazard_type_id PK
+                 string name UK }
+  INCIDENT_STATUSES { int status_id PK
+                      string name UK
+                      int sort_order }
+  INCIDENTS { int incident_id PK
+              string reference_no UK
+              int reported_by FK
+              int hazard_type_id FK
+              text description
+              string urgency
+              decimal latitude
+              decimal longitude
+              string location_note
+              string photo_path
+              int current_status_id FK
+              int assigned_responder_id FK
+              datetime responder_confirmed_at
+              datetime created_at
+              datetime updated_at }
+  INCIDENT_STATUS_HISTORY { int history_id PK
+                            int incident_id FK
+                            int status_id FK
+                            int changed_by FK
+                            datetime changed_at }
+  HAZARD_ZONES { int zone_id PK
+                 string name
+                 int hazard_type_id FK
+                 string severity
+                 decimal center_latitude
+                 decimal center_longitude
+                 int radius_m
+                 int created_by FK }
+  EVACUATION_CENTERS { int center_id PK
+                       string name
+                       string address
+                       decimal latitude
+                       decimal longitude
+                       int capacity
+                       int occupancy
+                       datetime updated_at }
+  ALERT_LEVELS { int level_id PK
+                 string code UK
+                 string title
+                 string action_text
+                 string color_hex }
+  ALERT_UPDATES { int alert_id PK
+                  int level_id FK
+                  string note
+                  int issued_by FK
+                  datetime issued_at }
+  BROADCASTS { int broadcast_id PK
+               int level_id FK
+               string title
+               text message
+               int author_id FK
+               datetime created_at }
+  CONTACT_CATEGORIES { int category_id PK
+                       string name UK
+                       string icon
+                       int sort_order }
+  EMERGENCY_CONTACTS { int contact_id PK
+                       int category_id FK
+                       string name
+                       string role_title
+                       string phone
+                       boolean is_hotline }
+```

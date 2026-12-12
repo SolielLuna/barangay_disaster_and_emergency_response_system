@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Marker, Polyline, Popup, useMap } from 'react-leaflet'
-import { ShieldCheck, UserPlus, Send, Flag, CircleCheck, MapPin } from 'lucide-react'
+import { ShieldCheck, UserPlus, Send, Flag, CircleCheck, MapPin, ThumbsUp, ThumbsDown } from 'lucide-react'
 import BarangayMap from '../components/map/BarangayMap.jsx'
 import { pin } from '../components/map/markers.js'
 import StatusTimeline from '../components/incidents/StatusTimeline.jsx'
@@ -25,10 +25,10 @@ function FitTo({ incidentRef, points }) {
 }
 
 export default function TrackingPage() {
-  const { can } = useAuth()
+  const { user, can } = useAuth()
   const {
     incidents, responders, speed, loaded, setSpeed,
-    verifyIncident, assignResponder, dispatchResponder, markOnScene, resolveIncident,
+    verifyIncident, assignResponder, acceptAssignment, declineAssignment, startEnRoute, confirmArrival, confirmResolved,
   } = useIncidents()
   const [params, setParams] = useSearchParams()
   const [pick, setPick] = useState('')
@@ -62,22 +62,39 @@ export default function TrackingPage() {
   }
 
   const responder = responders.find((r) => r.id === selected.responderId)
+  const name = responder?.name || 'The responder'
   const free = responders.filter((r) => r.available)
   const chosen = free.some((r) => String(r.id) === pick) ? pick : String(free[0]?.id ?? '')
 
-  const remaining = route && responder ? remainingMeters(route.path, [responder.lat, responder.lng]) : null
-  const etaSeconds = remaining != null ? Math.ceil(remaining / ((route.distance / route.duration) * speed)) : null
-
-  const stateText = {
-    Assigned: 'Assigned, waiting for dispatch',
-    'En Route': 'Traveling along the road route (simulated)',
-    'On Scene': 'On scene',
-    Resolved: 'Finished. Heading back to base.',
-  }[selected.status]
+  // Only the responder assigned to this incident makes the confirmations.
+  const isMine = !!user.responderId && user.responderId === selected.responderId
+  const accepted = !!selected.confirmedAt
+  const traveling = selected.status === 'En Route' && selected.tripActive
+  const arrived = selected.status === 'En Route' && !selected.tripActive
 
   const canVerify = selected.status === 'Reported' && can('verifyIncident')
   const canAssign = selected.status === 'Verified' && can('assignResponder')
-  const canStep = ['Assigned', 'En Route', 'On Scene'].includes(selected.status) && can('updateResponseStatus')
+
+  const remaining = route && responder && traveling ? remainingMeters(route.path, [responder.lat, responder.lng]) : null
+  const etaMinutes = remaining != null ? Math.max(1, Math.round(remaining / ((route.distance / route.duration) * speed) / 60)) : null
+
+  const stateText = {
+    Assigned: accepted ? 'Accepted the assignment' : 'Waiting to accept the assignment',
+    'En Route': traveling ? 'Traveling along the road route (simulated)' : 'Reached the scene, will confirm arrival',
+    'On Scene': 'On scene',
+    Resolved: 'Confirmed resolved. Heading back to base.',
+  }[selected.status]
+
+  // A one-line "what happens next" for everyone.
+  let nextText = ''
+  if (selected.status === 'Reported') nextText = 'Waiting for an officer to verify the report.'
+  else if (selected.status === 'Verified') nextText = 'Waiting for an officer to assign a responder.'
+  else if (selected.status === 'Assigned') nextText = isMine ? (accepted ? 'Your turn: press Start En Route when you leave base.' : 'Your turn: accept or decline this assignment.') : accepted ? `${name} accepted. Waiting for ${name} to start En Route.` : `Waiting for ${name} to accept the assignment.`
+  else if (selected.status === 'En Route') nextText = isMine ? (arrived ? 'Your turn: press Confirm arrival.' : 'Follow the route. You can confirm arrival when you reach the scene.') : arrived ? `${name} reached the scene and will confirm arrival.` : `${name} is on the way.`
+  else if (selected.status === 'On Scene') nextText = isMine ? 'Your turn: press Confirm incident resolved when the area is safe.' : `${name} is on scene. Waiting for confirmation that it is resolved.`
+  else nextText = 'This incident is resolved.'
+  const yourTurn = nextText.startsWith('Your turn')
+
   const points = [[selected.lat, selected.lng]]
   if (responder && selected.status !== 'Resolved') points.push([responder.lat, responder.lng])
 
@@ -93,11 +110,14 @@ export default function TrackingPage() {
           <div className="track-list">
             {ordered.map((i) => {
               const r = responders.find((x) => x.id === i.responderId)
+              const mine = !!user.responderId && user.responderId === i.responderId
+              const needsYou = mine && ((i.status === 'Assigned') || (i.status === 'En Route' && !i.tripActive) || i.status === 'On Scene')
               return (
                 <button key={i.ref} className={`track-item ${i.ref === selected.ref ? 'track-item--on' : ''}`} onClick={() => setParams({ ref: i.ref })}>
                   <div className="track-item__row"><strong>{i.type}</strong><StatusBadge status={i.status} /></div>
                   <small className="mono">{i.ref}</small>
                   <small>{r ? `Responder: ${r.name}` : 'No responder assigned'}</small>
+                  {needsYou && <small style={{ color: 'var(--orange)', fontWeight: 700 }}>Needs your confirmation</small>}
                 </button>
               )
             })}
@@ -114,6 +134,7 @@ export default function TrackingPage() {
               <UrgencyBadge urgency={selected.urgency} />
             </div>
             <div style={{ marginTop: 18 }}><StatusTimeline incident={selected} /></div>
+            <div className={`next-action ${yourTurn ? 'next-action--you' : ''}`} style={{ marginTop: 14 }} role="status">{nextText}</div>
           </section>
 
           <div className="detail-grid">
@@ -127,7 +148,7 @@ export default function TrackingPage() {
                   {remaining != null && (
                     <>
                       <dt>Distance left</dt><dd>{fmtDistance(remaining)} by road</dd>
-                      <dt>ETA</dt><dd>about {Math.max(1, Math.round(etaSeconds / 60))} min</dd>
+                      <dt>ETA</dt><dd>about {etaMinutes} min</dd>
                     </>
                   )}
                 </dl>
@@ -137,9 +158,10 @@ export default function TrackingPage() {
             </section>
 
             <section className="card">
-              <h3 className="card__title">Update status</h3>
-              {canVerify && <button className="btn" onClick={() => verifyIncident(selected.ref)}><ShieldCheck size={18} /> Verify incident</button>}
+              <h3 className="card__title">{isMine ? 'Your confirmations' : 'Actions'}</h3>
 
+              {/* Officer steps */}
+              {canVerify && <button className="btn" onClick={() => verifyIncident(selected.ref)}><ShieldCheck size={18} /> Verify incident</button>}
               {canAssign && (free.length ? (
                 <div className="ctrl-row">
                   <select value={chosen} onChange={(e) => setPick(e.target.value)} aria-label="Choose responder">
@@ -147,29 +169,36 @@ export default function TrackingPage() {
                   </select>
                   <button className="btn" onClick={() => assignResponder(selected.ref, Number(chosen))}><UserPlus size={18} /> Assign responder</button>
                 </div>
-              ) : <p className="note note--err">All responders are busy. Resolve another incident first.</p>)}
+              ) : <p className="note note--err">All responders are busy. Wait for one to finish a job.</p>)}
 
-              {selected.status === 'Assigned' && can('updateResponseStatus') && (
-                <button className="btn" onClick={() => dispatchResponder(selected.ref)}><Send size={18} /> Dispatch responder</button>
+              {/* Responder steps, in order: accept, start, arrive, resolve */}
+              {isMine && selected.status === 'Assigned' && !accepted && (
+                <div className="ctrl-row">
+                  <button className="btn" onClick={() => acceptAssignment(selected.ref)}><ThumbsUp size={18} /> Accept assignment</button>
+                  <button className="btn btn--danger-ghost" onClick={() => declineAssignment(selected.ref)}><ThumbsDown size={18} /> Decline</button>
+                </div>
+              )}
+              {isMine && selected.status === 'Assigned' && accepted && (
+                <button className="btn" onClick={() => startEnRoute(selected.ref)}><Send size={18} /> Start En Route</button>
+              )}
+              {isMine && traveling && (
+                <button className="btn" disabled><Flag size={18} /> Traveling to the scene...</button>
+              )}
+              {isMine && arrived && (
+                <button className="btn" onClick={() => confirmArrival(selected.ref)}><Flag size={18} /> Confirm arrival on scene</button>
+              )}
+              {isMine && selected.status === 'On Scene' && (
+                <button className="btn" onClick={() => confirmResolved(selected.ref)}><CircleCheck size={18} /> Confirm incident resolved</button>
               )}
 
-              {selected.status === 'En Route' && can('updateResponseStatus') && (
-                <>
-                  <button className="btn btn--ghost" onClick={() => markOnScene(selected.ref)}><Flag size={18} /> Confirm arrival now</button>
-                  <p className="note">The status changes by itself when the responder reaches the scene.</p>
-                </>
+              {!canVerify && !canAssign && !isMine && (
+                <p className="note" style={{ marginTop: 0 }}>
+                  {selected.status === 'Resolved' ? 'This incident is resolved.' : 'No action is needed from you right now. The responder makes the next confirmation.'}
+                </p>
               )}
+              {isMine && selected.status === 'Resolved' && <p className="note" style={{ marginTop: 0 }}>You confirmed this incident as resolved.</p>}
 
-              {selected.status === 'On Scene' && can('updateResponseStatus') && (
-                <button className="btn" onClick={() => resolveIncident(selected.ref)}><CircleCheck size={18} /> Mark resolved</button>
-              )}
-
-              {selected.status === 'Resolved' && <p className="note" style={{ marginTop: 0 }}>This incident is resolved.</p>}
-              {selected.status !== 'Resolved' && !canVerify && !canAssign && !canStep && (
-                <p className="note" style={{ marginTop: 0 }}>No action is available to your role at this step.</p>
-              )}
-
-              {can('updateResponseStatus') && (
+              {can('viewResponders') && (
                 <div style={{ marginTop: 18 }}>
                   <span className="note" style={{ display: 'block', marginTop: 0, marginBottom: 6 }}>Travel speed (1x is real time)</span>
                   <div className="seg">

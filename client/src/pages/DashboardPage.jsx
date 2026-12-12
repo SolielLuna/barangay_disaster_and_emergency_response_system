@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { Siren, UserRoundCheck, Home, CircleCheck, MapPin, TriangleAlert, Phone, BookOpen } from 'lucide-react'
 import AlertBanner from '../components/alerts/AlertBanner.jsx'
 import BroadcastItem from '../components/alerts/BroadcastItem.jsx'
+import ResponderUpdates from '../components/incidents/ResponderUpdates.jsx'
 import { StatusBadge } from '../components/common/Badges.jsx'
 import { LoadingState, EmptyState } from '../components/common/States.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -32,6 +33,9 @@ export default function DashboardPage() {
   ]
 
   const myResponder = can('updateAvailability') ? responders.find((r) => r.id === user.responderId) : null
+  // assignments waiting for this responder to accept
+  const toAccept = user.responderId ? incidents.filter((i) => i.responderId === user.responderId && i.status === 'Assigned' && !i.confirmedAt) : []
+  const awaitingAccept = incidents.filter((i) => i.status === 'Assigned' && !i.confirmedAt).length
   const tableTitle = can('viewAllIncidents') ? 'Recent incidents' : user.role === 'RESPONDER' ? 'My assignments' : 'My reports'
 
   return (
@@ -44,6 +48,13 @@ export default function DashboardPage() {
         {can('viewContacts') && <Link to="/contacts" className="btn btn--ghost"><Phone size={18} /> Emergency contacts</Link>}
         {can('viewInstructions') && <Link to="/instructions" className="btn btn--ghost"><BookOpen size={18} /> Emergency instructions</Link>}
       </div>
+
+      {toAccept.length > 0 && (
+        <div className="assign-alert" role="alert">
+          <strong>You have {toAccept.length} new assignment{toAccept.length > 1 ? 's' : ''} to accept.</strong>
+          <Link to={`/tracking?ref=${toAccept[0].ref}`} className="btn btn--sm" style={{ width: 'auto' }}>Open Live Tracking</Link>
+        </div>
+      )}
 
       {myResponder && (
         <section className="card">
@@ -81,6 +92,13 @@ export default function DashboardPage() {
             </div>
           ))}
         </div>
+      )}
+
+      {can('viewAllIncidents') && (
+        <section className="card">
+          <h3 className="card__title">Responder confirmations{awaitingAccept > 0 ? ` (${awaitingAccept} waiting to accept)` : ''}</h3>
+          <ResponderUpdates incidents={incidents} responders={responders} />
+        </section>
       )}
 
       <div className="grid-2">
