@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { LogIn } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -18,31 +18,45 @@ export default function LoginPage() {
   const { user, login } = useAuth()
   const { label } = useBarangay()
   const location = useLocation()
+  const registered = location.state?.registered
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [success, setSuccess] = useState(false)
+  // While true, the page stays here so the success message can be seen before the redirect.
+  const holding = useRef(false)
 
-  if (user) return <Navigate to={location.state?.from || '/'} replace />
+  if (user && !holding.current) return <Navigate to={location.state?.from || '/'} replace />
 
   const submit = async (e) => {
     e.preventDefault()
     if (!email.trim() || !password) return setError('Enter your email and password.')
+    setError('')
     setBusy(true)
+    holding.current = true
     const r = await login(email, password)
     if (!r.ok) {
+      holding.current = false
       setError(r.error)
       setBusy(false)
+      return
     }
+    setBusy(false)
+    setSuccess(true)
+    setTimeout(() => {
+      holding.current = false
+      setSuccess(false) // re-renders, and the redirect to the dashboard happens now
+    }, 1500)
   }
 
   return (
     <div className="login-wrap">
       <div className="login-card">
         <div className="login-brand">
-          <img className="login-seal" src="/images/image.jpg" alt="Official seal of Barangay Cotcot" />
+          <img className="login-seal" src="/images/bdrs-logo.svg" alt="Official seal of Barangay Cotcot" />
           <div>
-            <strong>BDRS</strong>
+            <strong>Barangay Disaster Rescue System</strong>
             <span>{label}</span>
           </div>
         </div>
@@ -54,14 +68,16 @@ export default function LoginPage() {
           <FormField label="Password" htmlFor="pw" error={error}>
             <PasswordInput id="pw" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </FormField>
-          <button className="btn" type="submit" disabled={busy}><LogIn size={18} /> {busy ? 'Signing in...' : 'Sign in'}</button>
+          {registered && !success && <div className="form-success" role="status">Account created! Please sign in.</div>}
+          {success && <div className="form-success" role="status">Signed in! Redirecting...</div>}
+          <button className="btn" type="submit" disabled={busy || success}>
+            <LogIn size={18} /> {busy ? 'Signing in...' : 'Sign in'}
+          </button>
         </form>
 
         <p className="note" style={{ margin: 0, textAlign: 'center' }}>
-          New resident? <Link to="/register">Create an account</Link>
+          New resident? <Link to="/register"><u>Create an account</u></Link>
         </p>
-
-  
       </div>
     </div>
   )

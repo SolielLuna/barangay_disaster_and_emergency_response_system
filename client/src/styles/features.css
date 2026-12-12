@@ -241,3 +241,4 @@
 .pw-wrap input { padding-right: 44px; }
 .pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 34px; height: 34px; border: 0; background: transparent; color: var(--muted); border-radius: 6px; cursor: pointer; }
 .pw-toggle:hover { color: var(--navy); background: rgba(0,0,0,.05); }
+

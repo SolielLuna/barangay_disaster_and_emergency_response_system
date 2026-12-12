@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { UserPlus } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useBarangay } from '../context/BarangayContext.jsx'
@@ -10,6 +10,7 @@ import PasswordInput from '../components/common/PasswordInput.jsx'
 export default function RegisterPage() {
   const { user, register } = useAuth()
   const { label } = useBarangay()
+  const navigate = useNavigate()
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' })
   const [errors, setErrors] = useState({})
   const [serverError, setServerError] = useState('')
@@ -35,16 +36,19 @@ export default function RegisterPage() {
     if (!r.ok) {
       setServerError(r.error)
       setBusy(false)
+      return
     }
+    // Account created: go back to Sign in (not the dashboard).
+    navigate('/login', { replace: true, state: { registered: true, email: form.email.trim() } })
   }
 
   return (
     <div className="login-wrap">
       <div className="login-card">
         <div className="login-brand">
-          <img className="login-seal" src="/images/image.jpg" alt="Official seal of Barangay Cotcot" />
+          <img className="login-seal" src="/images/bdrs-logo.svg" alt="Official seal of Barangay Cotcot" />
           <div>
-            <strong>BDRS</strong>
+            <strong>Barangay Disaster Rescue System</strong>
             <span>{label}</span>
           </div>
         </div>
