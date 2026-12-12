@@ -11,6 +11,8 @@ export const BASE_SELECT = `
   SELECT i.incident_id AS id, i.reference_no AS ref, i.reported_by AS reportedBy, ht.name AS type,
          i.description, i.urgency, i.latitude AS lat, i.longitude AS lng, i.location_note AS place,
          i.photo_path AS photoPath, st.name AS status, i.assigned_responder_id AS responderId,
+         i.responder_confirmed_at AS confirmedAt,
+         (SELECT COUNT(*) FROM responder_routes rt WHERE rt.incident_id = i.incident_id AND rt.purpose = 'RESPOND') AS tripActive,
          i.created_at AS createdAt
   FROM incidents i
   JOIN hazard_types ht ON ht.hazard_type_id = i.hazard_type_id
@@ -33,8 +35,10 @@ export function mayView(user, row) {
 export async function toIncidents(rows, req) {
   if (!rows.length) return []
   const [hist] = await pool.query(
-    `SELECT h.incident_id AS incidentId, s.name AS status, h.changed_at AS at
-     FROM incident_status_history h JOIN incident_statuses s ON s.status_id = h.status_id
+    `SELECT h.incident_id AS incidentId, s.name AS status, h.changed_at AS at, u.full_name AS byName
+     FROM incident_status_history h
+     JOIN incident_statuses s ON s.status_id = h.status_id
+     LEFT JOIN users u ON u.user_id = h.changed_by
      WHERE h.incident_id IN (?) ORDER BY h.changed_at, h.history_id`,
     [rows.map((r) => r.id)]
   )
@@ -51,8 +55,10 @@ export async function toIncidents(rows, req) {
     photo: r.photoPath ? `${origin}/${r.photoPath}` : null,
     reportedBy: r.reportedBy,
     responderId: r.responderId,
+    confirmedAt: r.confirmedAt,
+    tripActive: r.tripActive > 0, // true while the responder is still traveling to the scene
     createdAt: r.createdAt,
-    history: hist.filter((h) => h.incidentId === r.id).map((h) => ({ status: h.status, at: h.at })),
+    history: hist.filter((h) => h.incidentId === r.id).map((h) => ({ status: h.status, at: h.at, by: h.byName })),
   }))
 }
 

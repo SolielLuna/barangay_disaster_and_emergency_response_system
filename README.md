@@ -12,7 +12,7 @@ Residents report hazards with their location. Barangay officers verify the repor
 
 - **Hazard reporting:** a resident reports a flood, fire, landslide, earthquake, road accident, or other hazard with a description, urgency, photo, and location (device GPS or a tap on the map). Only locations inside Brgy. Cotcot are accepted.
 - **Evacuation map:** an OpenStreetMap map locked to the barangay boundary. It shows hazard zones by severity, evacuation centers with capacity and Available / Nearly Full / Full status, reported incidents, responders, and walking routes that follow real roads.
-- **Live incident tracking:** every report moves through Reported, Verified, Assigned, En Route, On Scene, Resolved. The responder travels along a real road route and the status updates on arrival.
+- **Live incident tracking:** every report moves through Reported, Verified, Assigned, En Route, On Scene, Resolved. An officer verifies and assigns. The assigned responder then confirms each step: accepts the assignment, starts En Route, confirms arrival, and confirms the incident is resolved. Officers see each confirmation. The responder travels along a real road route.
 - **Register and sign in:** residents create their own account on the Register page (it is always a Resident account). Officers, Responders, and Admins are created by an Admin.
 - **Role-based access:** Admin, Officer, Responder, and Resident each see and do different things. The server checks permissions on every request.
 - **Alerts and broadcasts:** four alert levels (GREEN, YELLOW, ORANGE, RED), announcements, and an emergency contacts directory.
@@ -83,7 +83,7 @@ Internet is needed for the map tiles and the road routes.
 
 1. Sign in as **Resident**. Report a hazard: tap the map inside the boundary, fill the form, submit (create).
 2. Open **Incidents** to see it, search for it, then **Edit** it and **Delete** a second test report with the confirmation window (view, update, delete).
-3. Sign in as **Officer**. Open **Live Tracking**: Verify the report, assign a responder, and Dispatch. Watch the responder follow the road route (emerging tech). Use the 5x or 10x speed to finish faster.
+3. Sign in as **Officer**. Open **Live Tracking**: Verify the report and assign a responder. Then sign in as **Responder** (use a second browser window, or a private window): Accept the assignment, Start En Route, and watch the responder follow the road route (emerging tech). Use the 5x or 10x speed to finish faster. When the trip ends, press Confirm arrival, then Confirm incident resolved. The Officer's dashboard shows each confirmation.
 4. As **Resident**, open **Evacuation Map**, set your location, and choose "Walking route here" on an evacuation center.
 5. As **Officer**, change the alert level on **Alerts** and publish a broadcast.
 

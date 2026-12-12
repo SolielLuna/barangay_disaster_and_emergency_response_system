@@ -70,9 +70,12 @@ export function IncidentsProvider({ children }) {
 
   const verifyIncident = (ref) => act(() => api.post(`/api/incidents/${ref}/verify`))
   const assignResponder = (ref, responderId) => act(() => api.post(`/api/incidents/${ref}/assign`, { responderId }))
-  const dispatchResponder = (ref) => act(() => api.post(`/api/incidents/${ref}/dispatch`))
-  const markOnScene = (ref) => act(() => api.post(`/api/incidents/${ref}/on-scene`))
-  const resolveIncident = (ref) => act(() => api.post(`/api/incidents/${ref}/resolve`))
+  // The assigned responder makes these four confirmations, in this order.
+  const acceptAssignment = (ref) => act(() => api.post(`/api/incidents/${ref}/accept`))
+  const declineAssignment = (ref) => act(() => api.post(`/api/incidents/${ref}/decline`))
+  const startEnRoute = (ref) => act(() => api.post(`/api/incidents/${ref}/dispatch`))
+  const confirmArrival = (ref) => act(() => api.post(`/api/incidents/${ref}/on-scene`))
+  const confirmResolved = (ref) => act(() => api.post(`/api/incidents/${ref}/resolve`))
   const setAvailability = (id, available) => act(() => api.patch(`/api/responders/${id}/availability`, { available }))
   const changeSpeed = (s) => act(() => api.put('/api/simulation', { speed: s }))
 
@@ -81,7 +84,7 @@ export function IncidentsProvider({ children }) {
       value={{
         incidents, responders, speed, loaded, error, setSpeed: changeSpeed,
         addIncident, updateIncident, deleteIncident,
-        verifyIncident, assignResponder, dispatchResponder, markOnScene, resolveIncident, setAvailability,
+        verifyIncident, assignResponder, acceptAssignment, declineAssignment, startEnRoute, confirmArrival, confirmResolved, setAvailability,
       }}
     >
       {children}
