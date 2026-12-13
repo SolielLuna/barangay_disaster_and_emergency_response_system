@@ -2,18 +2,21 @@
 
 BDRS (Barangay Disaster and Emergency Response System)
 
-Team HUSS HUSS HUSS (Members)
--Durango, Gerald G.
--Pulgo, Dwayne Wade D.
--Quirol, Woodrow W.
--Lucero, Hannah L.
--Dionaldo, Maxene Grace G.
+## Team HUSS HUSS HUSS
+
+| No. | Members |
+|---|---|
+| 1 | Durango, Gerald G. |
+| 2 | Pulgo, Dwayne Wade D. |
+| 3 | Quirol, Woodrow W. |
+| 4 | Lucero, Hannah L. |
+| 5 | Dionaldo, Maxene Grace G. |
 
 A hazard reporting, evacuation map, and emergency response system for **Brgy. Sabang, Danao City, Cebu** (the barangay where CTU Danao Campus is located).
 
 Residents report hazards with their location. Barangay officers verify the reports, assign responders, and publish alerts. Responders follow real road routes to the incident while everyone watches the progress on a map.
 
-![Dashboard](docs/screenshots/02-dashboard.png)
+![Dashboard](docs/screenshots/02-dashboard.PNG)
 
 ## What it does
 
@@ -81,10 +84,10 @@ Internet is needed for the map tiles and the road routes.
 
 | | |
 |---|---|
-| ![Login](docs/screenshots/01-login.png) | ![Report form](docs/screenshots/03-report-form.png) |
-| ![Incidents](docs/screenshots/04-incidents.png) | ![Edit and delete](docs/screenshots/05-edit-delete.png) |
-| ![Evacuation map](docs/screenshots/06-evacuation-map.png) | ![Live tracking](docs/screenshots/07-live-tracking.png) |
-| ![Alerts](docs/screenshots/08-alerts.png)
+| ![Login](docs/screenshots/01-login.PNG) | ![Report form](docs/screenshots/03-report-form.PNG) |
+| ![Incidents](docs/screenshots/04-incidents.PNG) | ![Edit and delete](docs/screenshots/05-edit-delete.PNG) |
+| ![Evacuation map](docs/screenshots/06-evacuation-map.PNG) | ![Live tracking](docs/screenshots/07-live-tracking.PNG) |
+| ![Alerts](docs/screenshots/08-alerts.PNG)
 
 ## Demo (create, view, edit, delete, emerging tech)
 
