@@ -1,0 +1,34 @@
+/* Final responsive fixes (Phase 7) */
+/* Lets grid children shrink so wide content scrolls inside its box instead of widening the page. */
+.grid-2 > *, .grid-4 > *, .form-layout > *, .track-layout > *, .map-layout > *, .detail-grid > *, .shelter-grid > * { min-width: 0; }
+html, body { overflow-x: hidden; }
+img { max-width: 100%; }
+
+@media (max-width: 640px) {
+  .content { padding: 12px; }
+  .card { padding: 14px; }
+  .topbar { padding: 10px 12px; gap: 8px; }
+  .topbar__title { font-size: 16px; }
+  .level-chip { font-size: 12px; padding: 4px 9px; }
+  .alert-hero { padding: 16px; }
+  .alert-hero__meta { text-align: left; }
+  .actions .btn { flex: 1 1 100%; justify-content: center; }
+  .map-box { height: 58vh; min-height: 360px; }
+  .pick-map, .track-map { height: 260px; }
+  .ref-big { font-size: 20px; }
+  .table { font-size: 13px; }
+}
+
+/* Slightly larger tap targets on touch screens */
+@media (pointer: coarse) {
+  .btn, .chip, .nav__link, .demo-btn { min-height: 44px; }
+  .chip { display: inline-flex; align-items: center; }
+}
+
+@media print {
+  .sidebar, .topbar, .actions, .btn { display: none !important; }
+  .main { margin-left: 0 !important; }
+}
+
+/* Shown at the top when the server cannot be reached or rejects something */
+.api-error { background: #fdecee; border: 1px solid var(--red); color: #8f1c29; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
