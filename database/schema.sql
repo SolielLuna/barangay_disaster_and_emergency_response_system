@@ -21,7 +21,7 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- ---------------------------------------------------------------------
 -- TABLES
 -- ---------------------------------------------------------------------
-
+//
 -- The one barangay this system serves. The map and all reports stay inside its limits.
 CREATE TABLE barangay (
   barangay_id       INT PRIMARY KEY AUTO_INCREMENT,
