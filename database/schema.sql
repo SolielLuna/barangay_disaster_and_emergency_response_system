@@ -117,7 +117,7 @@ CREATE TABLE incidents (
   INDEX idx_incidents_responder (assigned_responder_id),
   INDEX idx_incidents_status (current_status_id)
 );
-
+//
 -- Every status change with its time (feeds the progress timeline)
 CREATE TABLE incident_status_history (
   history_id   INT PRIMARY KEY AUTO_INCREMENT,
