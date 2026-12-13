@@ -23,7 +23,7 @@ export default function EditIncidentPage() {
 
   return (
     <div className="stack">
-      <h2 style={{ color: 'var(--navy)' }}>Edit report <span className="mono">{incident.ref}</span></h2>
+      <h2>Edit report <span className="mono">{incident.ref}</span></h2>
       <IncidentForm
         initial={incident}
         submitLabel="Save changes"
