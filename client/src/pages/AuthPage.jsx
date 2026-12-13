@@ -18,6 +18,8 @@ const TIMELINE = [
   [9700, 'done'],
 ]
 
+//
+
 const CHAR_POSITION = { start: 'at-left', in: 'at-mid', talk: 'at-mid', out: 'at-right', back: 'at-home', done: 'at-home' }
 
 function useRescueIntro(play) {
