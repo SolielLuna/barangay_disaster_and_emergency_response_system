@@ -1,6 +1,13 @@
 # BDRS
 
-**BDRS** (Barangay Disaster and Emergency Response System)
+BDRS (Barangay Disaster and Emergency Response System)
+
+Team HUSS HUSS HUSS (Members)
+-Durango, Gerald G.
+-Pulgo, Dwayne Wade D.
+-Quirol, Woodrow W.
+-Lucero, Hannah L.
+-Dionaldo, Maxene Grace G.
 
 A hazard reporting, evacuation map, and emergency response system for **Brgy. Sabang, Danao City, Cebu** (the barangay where CTU Danao Campus is located).
 
@@ -77,13 +84,13 @@ Internet is needed for the map tiles and the road routes.
 | ![Login](docs/screenshots/01-login.png) | ![Report form](docs/screenshots/03-report-form.png) |
 | ![Incidents](docs/screenshots/04-incidents.png) | ![Edit and delete](docs/screenshots/05-edit-delete.png) |
 | ![Evacuation map](docs/screenshots/06-evacuation-map.png) | ![Live tracking](docs/screenshots/07-live-tracking.png) |
-| ![Alerts](docs/screenshots/08-alerts.png) | ![Mobile](docs/screenshots/09-mobile.png) |
+| ![Alerts](docs/screenshots/08-alerts.png)
 
-## Demo script (create, view, edit, delete, emerging tech)
+## Demo (create, view, edit, delete, emerging tech)
 
 1. Sign in as **Resident**. Report a hazard: tap the map inside the boundary, fill the form, submit (create).
 2. Open **Incidents** to see it, search for it, then **Edit** it and **Delete** a second test report with the confirmation window (view, update, delete).
-3. Sign in as **Officer**. Open **Live Tracking**: Verify the report and assign a responder. Then sign in as **Responder** (use a second browser window, or a private window): Accept the assignment, Start En Route, and watch the responder follow the road route (emerging tech). Use the 5x or 10x speed to finish faster. When the trip ends, press Confirm arrival, then Confirm incident resolved. The Officer's dashboard shows each confirmation.
+3. **Officer** open **Live Tracking**: Verify the report and assign a responder. Then **Responder** (use a second browser window, or a private window): Accept the assignment, Start En Route, and the responder follow the road route.
 4. As **Resident**, open **Evacuation Map**, set your location, and choose "Walking route here" on an evacuation center.
 5. As **Officer**, change the alert level on **Alerts** and publish a broadcast.
 
