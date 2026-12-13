@@ -1,0 +1,247 @@
+/* ===== App pages: same storm-blue glass look as the Login / Sign Up page =====
+   Loaded LAST (see main.jsx). Everything is scoped under `.app` (the Layout root),
+   so the login page and the other CSS files are not affected. */
+
+/* ---- page background: same colors as the login backdrop (static, no animation) ---- */
+html { background: #050d1c; }
+body {
+  color: #eaf4ff;
+  background:
+    radial-gradient(ellipse 70% 40% at 18% -6%, rgba(3, 8, 18, .9), transparent 70%),
+    radial-gradient(ellipse 55% 34% at 82% -2%, rgba(3, 8, 18, .7), transparent 70%),
+    radial-gradient(ellipse 80% 30% at 50% 112%, rgba(53, 167, 255, .22), transparent 70%),
+    linear-gradient(180deg, #050d1c 0%, #0f2c4f 55%, #1b4a73 100%);
+  background-attachment: fixed;
+}
+
+/* ---- design tokens: the old variables now point to the glass colors ---- */
+.app {
+  --ag-accent: #35a7ff;
+  --ag-accent-2: #1a64c8;
+  --glass: rgba(9, 26, 52, .68);
+  --glass-strong: rgba(7, 20, 42, .94);
+  --edge: rgba(120, 190, 255, .35);
+  --glow: 0 0 28px rgba(53, 167, 255, .16), inset 0 0 26px rgba(53, 167, 255, .05);
+  --field-bg: rgba(255, 255, 255, .07);
+
+  --card: var(--glass);
+  --bg: rgba(255, 255, 255, .07);
+  --line: rgba(140, 200, 255, .24);
+  --text: #eaf4ff;
+  --muted: rgba(220, 238, 255, .68);
+  --navy-3: #35a7ff;
+  --red: #ef4352;
+  --green: #25b56a;
+  --orange: #f08a24;
+  --yellow: #f0b429;
+  --radius: 16px;
+
+  color: var(--text);
+  color-scheme: dark;
+  scrollbar-color: rgba(120, 190, 255, .35) transparent;
+}
+.app ::-webkit-scrollbar { width: 10px; height: 10px; }
+.app ::-webkit-scrollbar-thumb { background: rgba(120, 190, 255, .3); border-radius: 8px; }
+.app ::-webkit-scrollbar-thumb:hover { background: rgba(120, 190, 255, .5); }
+.app ::-webkit-scrollbar-track { background: transparent; }
+.app :focus-visible { outline-color: var(--ag-accent); }
+.app a:not(.btn):not(.nav__link) { color: #7cc8ff; }
+.app a:not(.btn):not(.nav__link):hover { color: #fff; }
+
+/* ---- sidebar + top bar ---- */
+.app .sidebar {
+  background: linear-gradient(180deg, rgba(7, 20, 42, .95), rgba(11, 37, 69, .93));
+  border-right: 1px solid var(--edge);
+  box-shadow: 0 0 40px rgba(53, 167, 255, .16);
+}
+.app .brand { border-bottom-color: rgba(120, 190, 255, .22); }
+.app .brand strong { text-shadow: 0 0 14px rgba(53, 167, 255, .65); }
+.app .nav__link { color: rgba(220, 238, 255, .8); transition: background .2s, box-shadow .2s, color .2s; }
+.app .nav__link:hover { background: rgba(53, 167, 255, .14); color: #fff; }
+.app .nav__link--active {
+  background: linear-gradient(90deg, rgba(53, 167, 255, .38), rgba(26, 100, 200, .22));
+  color: #fff;
+  box-shadow: 0 0 14px rgba(53, 167, 255, .3), inset 0 0 0 1px rgba(120, 190, 255, .35);
+}
+.app .sidebar__foot { border-top-color: rgba(120, 190, 255, .22); }
+.app .sidebar__close:hover { background: rgba(53, 167, 255, .18); }
+.app .scrim { background: rgba(2, 8, 20, .65); }
+
+.app .topbar {
+  background: rgba(7, 20, 42, .62);
+  -webkit-backdrop-filter: blur(14px);
+          backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--edge);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .25);
+}
+.app .topbar__title { color: #fff; text-shadow: 0 0 14px rgba(53, 167, 255, .55); }
+.app .icon-btn { color: #cfe8ff; }
+.app .icon-btn:hover { background: rgba(53, 167, 255, .16); color: #fff; }
+.app .avatar { background: linear-gradient(135deg, #2aa1ff, var(--ag-accent-2)); box-shadow: 0 0 12px rgba(42, 161, 255, .55); }
+
+/* ---- glass cards ---- */
+.app .card {
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  box-shadow: var(--glow);
+  color: var(--text);
+}
+.app .card__title, .app .side-title { color: #fff; text-shadow: 0 0 12px rgba(53, 167, 255, .4); }
+.app .shelter-card h4, .app .track-head h2, .app .state h3, .app .empty h1, .app .modal h3 { color: #fff; }
+.app .shelter-card summary { color: #8fd0ff; }
+.app .content h2 { color: #fff; text-shadow: 0 0 14px rgba(53, 167, 255, .45); }
+.app .empty, .app .state { color: var(--muted); }
+.app .alert-hero { border: 1px solid rgba(255, 255, 255, .28); box-shadow: 0 0 30px rgba(53, 167, 255, .2); }
+.app .stat__icon { box-shadow: 0 0 14px rgba(255, 255, 255, .14); }
+.app .stat--navy .stat__icon { background: linear-gradient(135deg, #2aa1ff, var(--ag-accent-2)); }
+.app .sum-grid .stat__value { color: #fff; }
+
+/* ---- buttons: same blue pill as the login button ---- */
+.app .btn {
+  background: linear-gradient(90deg, #2aa1ff, var(--ag-accent-2));
+  border: 0; color: #fff;
+  box-shadow: 0 0 16px rgba(42, 161, 255, .45);
+  transition: filter .2s, transform .2s, box-shadow .2s;
+}
+.app .btn:hover:not(:disabled) { background: linear-gradient(90deg, #2aa1ff, var(--ag-accent-2)); filter: brightness(1.15); transform: translateY(-1px); }
+.app .btn--ghost {
+  background: rgba(255, 255, 255, .07); color: #dff0ff; box-shadow: none;
+  border: 1px solid rgba(140, 200, 255, .38);
+}
+.app .btn--ghost:hover:not(:disabled) { background: rgba(53, 167, 255, .18); color: #fff; }
+.app .btn--danger { background: linear-gradient(90deg, #f0525f, #c42a39); box-shadow: 0 0 16px rgba(239, 67, 82, .45); }
+.app .btn--danger:hover:not(:disabled) { background: linear-gradient(90deg, #f0525f, #c42a39); }
+.app .btn--danger-ghost {
+  background: rgba(239, 67, 82, .1); color: #ffb3bb; box-shadow: none;
+  border: 1px solid rgba(255, 122, 136, .55);
+}
+.app .btn--danger-ghost:hover:not(:disabled) { background: rgba(239, 67, 82, .24); color: #fff; }
+.app .btn--active { background: linear-gradient(90deg, #f59a3a, #d9700f); box-shadow: 0 0 16px rgba(240, 138, 36, .45); }
+.app .link-btn, .app .bc-del { color: #ff9ca6; }
+.app .link-btn:disabled { color: var(--muted); }
+
+/* ---- form fields: same glass inputs as the login form ---- */
+.app input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+.app textarea,
+.app select {
+  background: var(--field-bg);
+  color: #fff;
+  border: 1px solid rgba(140, 200, 255, .3);
+  border-radius: 10px;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.app input::placeholder, .app textarea::placeholder { color: rgba(220, 238, 255, .55); }
+.app input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):focus,
+.app textarea:focus,
+.app select:focus {
+  outline: none;
+  border-color: var(--ag-accent);
+  background: rgba(255, 255, 255, .11);
+  box-shadow: 0 0 0 3px rgba(53, 167, 255, .25), 0 0 14px rgba(53, 167, 255, .35);
+}
+.app select option { background: #0b2545; color: #fff; }
+.app .field > label, .app .field > .label { color: #dff0ff; }
+.app .field .err { color: #ffa3ad; }
+.app .field--invalid input, .app .field--invalid textarea, .app .field--invalid select { border-color: #ff7a88; }
+.app input[type='checkbox'], .app input[type='radio'] { accent-color: var(--ag-accent); }
+.app .pw-toggle { color: #8fd0ff; }
+.app .pw-toggle:hover { color: #fff; background: rgba(255, 255, 255, .1); }
+
+/* ---- chips, segmented buttons, steppers, list rows ---- */
+.app .chip, .app .stepper button, .app .seg button, .app .lvl {
+  background: rgba(255, 255, 255, .07); color: var(--text); border-color: rgba(140, 200, 255, .3);
+}
+.app .chip:hover, .app .stepper button:hover { border-color: var(--ag-accent); background: rgba(53, 167, 255, .16); }
+.app .chip--on, .app .seg .seg--on, .app .mine-tag {
+  background: linear-gradient(90deg, #2aa1ff, var(--ag-accent-2)); border-color: transparent; color: #fff;
+}
+.app .chip--urg-Low.chip--on { background: var(--green); }
+.app .chip--urg-Medium.chip--on { background: var(--yellow); color: #1d1500; }
+.app .chip--urg-High.chip--on { background: var(--orange); }
+.app .chip--urg-Critical.chip--on { background: var(--red); }
+.app .lvl--on { box-shadow: 0 0 0 2px var(--ag-accent), 0 0 14px rgba(53, 167, 255, .4); }
+.app .seg { border-color: rgba(140, 200, 255, .3); }
+.app .seg button + button { border-left-color: rgba(140, 200, 255, .3); }
+.app .inc, .app .track-item, .app .item-row, .app .demo-btn {
+  background: rgba(255, 255, 255, .05); border-color: rgba(140, 200, 255, .26); color: var(--text);
+  transition: border-color .2s, background .2s, box-shadow .2s;
+}
+.app .inc:hover, .app .track-item:hover, .app .item-row:hover, .app .demo-btn:hover { border-color: var(--ag-accent); background: rgba(53, 167, 255, .09); }
+.app .track-item--on { border-color: var(--ag-accent); box-shadow: 0 0 0 2px var(--ag-accent), 0 0 16px rgba(53, 167, 255, .35); }
+.app .inc__head { color: inherit; }
+.app .track-head h2 { text-shadow: 0 0 12px rgba(53, 167, 255, .45); }
+
+/* ---- tables ---- */
+.app .table th { color: #9fcdf2; border-bottom-color: var(--line); }
+.app .table td { border-bottom-color: rgba(140, 200, 255, .14); }
+.app .table tbody tr:hover { background: rgba(53, 167, 255, .08); }
+.app .matrix .no { color: rgba(220, 238, 255, .28); }
+.app .credentials th, .app .credentials td { border-bottom-color: var(--line); }
+.app .credentials code, .app .ref-big { background: rgba(255, 255, 255, .09); color: #fff; }
+
+/* ---- status and role labels (tinted glass instead of pastel) ---- */
+.app .status { background: rgba(255, 255, 255, .12); color: #dbeafe; border: 1px solid rgba(255, 255, 255, .14); }
+.app .status--verified { background: rgba(53, 167, 255, .22); color: #9bd2ff; border-color: rgba(53, 167, 255, .4); }
+.app .status--enroute { background: rgba(240, 138, 36, .24); color: #ffc589; border-color: rgba(240, 138, 36, .45); }
+.app .status--onscene { background: rgba(239, 67, 82, .26); color: #ffb3bb; border-color: rgba(239, 67, 82, .5); }
+.app .status--resolved { background: rgba(37, 181, 106, .26); color: #9ff0c0; border-color: rgba(37, 181, 106, .5); }
+.app .bar { background: rgba(255, 255, 255, .1); }
+
+/* ---- notices and messages ---- */
+.app .sim-note, .app .demo-banner, .app .assign-alert, .app .next-action--you {
+  background: rgba(240, 180, 41, .14); border: 1px solid rgba(240, 180, 41, .45); color: #ffe39a;
+}
+.app .demo-tag { background: rgba(240, 180, 41, .2); color: #ffe39a; }
+.app .next-action { background: rgba(53, 167, 255, .14); border: 1px solid rgba(53, 167, 255, .4); color: #cfe8ff; }
+.app .form-error, .app .api-error { background: rgba(214, 40, 57, .22); border: 1px solid rgba(255, 122, 136, .5); color: #ffc4ca; }
+.app .form-success { background: rgba(31, 157, 85, .25); border: 1px solid rgba(80, 220, 140, .5); color: #c9f5da; }
+.app .state--error, .app .note--err { color: #ffa3ad; }
+.app .tl__wait { color: #ffb066; }
+.app .tl__ok { color: #6fe0a2; }
+.app .spinner { border-color: rgba(140, 200, 255, .25); border-top-color: var(--ag-accent); }
+
+/* ---- timeline ---- */
+.app .tl__dot { background: rgba(255, 255, 255, .08); border-color: rgba(140, 200, 255, .35); color: var(--muted); }
+.app .tl--now .tl__dot { background: linear-gradient(135deg, #2aa1ff, var(--ag-accent-2)); border-color: transparent; color: #fff; box-shadow: 0 0 0 5px rgba(53, 167, 255, .25), 0 0 14px rgba(53, 167, 255, .5); }
+.app .tl::before { background: rgba(140, 200, 255, .25); }
+.app .tl--done::before { background: var(--green); }
+
+/* ---- maps get a glowing glass frame ---- */
+.app .map-box, .app .pick-map, .app .track-map, .app .map-ph {
+  border: 1px solid var(--edge); border-radius: var(--radius); box-shadow: var(--glow);
+}
+.app .map-ph {
+  background:
+    linear-gradient(90deg, rgba(53, 167, 255, .1) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(rgba(53, 167, 255, .1) 1px, transparent 1px) 0 0 / 40px 40px,
+    rgba(9, 26, 52, .7);
+}
+.app .map-ph__note { background: rgba(7, 20, 42, .85); color: var(--muted); }
+
+/* ---- popups and dialogs ---- */
+.app .modal-backdrop { background: rgba(2, 8, 20, .7); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.app .modal {
+  background: var(--glass-strong); color: var(--text);
+  border: 1px solid var(--edge); box-shadow: 0 0 46px rgba(53, 167, 255, .3), inset 0 0 30px rgba(53, 167, 255, .06);
+}
+
+/* ---- Contacts page (it had no styles before) ---- */
+.app .contact-group h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; color: #fff; text-shadow: 0 0 12px rgba(53, 167, 255, .45); }
+.app .contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.app .contact {
+  display: flex; flex-direction: column; gap: 6px; padding: 14px;
+  border: 1px solid rgba(140, 200, 255, .26); border-radius: 12px; background: rgba(255, 255, 255, .05);
+}
+.app .contact h4 { color: #fff; font-size: 16px; }
+.app .contact small { color: var(--muted); }
+.app .contact .num { font-size: 20px; font-weight: 700; font-family: Consolas, 'Courier New', monospace; color: #8fd0ff; }
+.app .contact--hotline { border-color: rgba(255, 122, 136, .6); background: rgba(239, 67, 82, .12); }
+.app .contact--hotline .num { color: #ffb3bb; }
+
+/* ---- small screens: lighter shadows ---- */
+@media (max-width: 640px) {
+  .app .card { box-shadow: inset 0 0 18px rgba(53, 167, 255, .05); }
+}
+@media print {
+  html, body { background: #fff !important; color: #000 !important; }
+}
