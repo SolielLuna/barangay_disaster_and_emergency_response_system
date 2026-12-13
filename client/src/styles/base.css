@@ -156,3 +156,8 @@ button { font: inherit; cursor: pointer; }
 .empty { text-align: center; padding: 56px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--muted); }
 .empty h1 { color: var(--navy); font-size: 24px; }
 .empty .btn { margin-top: 8px; }
+
+.form-success {
+  background: #e6f6ec; color: #14633a; border: 1px solid #b7e2c8;
+  padding: 10px 12px; border-radius: 8px; font-size: 14px; text-align: center;
+}

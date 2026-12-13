@@ -1,4 +1,4 @@
-# Proposal alignment (Choice 1: Barangay Disaster and Emergency Response System, called BDRS)
+# Proposal alignment (Barangay Disaster and Emergency Response System, called BDRS)
 
 | Proposal detail | Where it is in the app |
 |---|---|

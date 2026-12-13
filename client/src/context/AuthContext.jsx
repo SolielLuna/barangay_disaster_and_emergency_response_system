@@ -51,12 +51,10 @@ export function AuthProvider({ children }) {
     }
   }
 
-  // Creates a Resident account and signs in.
+  // Creates a Resident account. It does NOT sign in: the person must sign in afterwards.
   const register = async (name, email, password) => {
     try {
-      const data = await api.post('/api/auth/register', { name, email, password })
-      setToken(data.token)
-      setUser(data.user)
+      await api.post('/api/auth/register', { name, email, password })
       return { ok: true }
     } catch (err) {
       return { ok: false, error: err.message }
