@@ -85,13 +85,13 @@ CREATE TABLE hazard_types (
   hazard_type_id  INT PRIMARY KEY AUTO_INCREMENT,
   name            VARCHAR(30) NOT NULL UNIQUE
 );
-
+//
 CREATE TABLE incident_statuses (
   status_id   INT PRIMARY KEY AUTO_INCREMENT,
   name        VARCHAR(20) NOT NULL UNIQUE,
   sort_order  INT NOT NULL
 );
-
+//
 -- MAIN TABLE: hazard reports (full CRUD in the API)
 CREATE TABLE incidents (
   incident_id            INT PRIMARY KEY AUTO_INCREMENT,
