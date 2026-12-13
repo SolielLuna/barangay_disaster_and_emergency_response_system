@@ -176,7 +176,7 @@ export default function AuthPage() {
           {/* Welcome panel: slides from side to side */}
           <aside className="ag-welcome">
             <div className="ag-brand">
-              <img src="/images/bdrs-logo.svg" alt="Official seal of Barangay Cotcot" />
+              <img src="/images/bdrs-logo.svg" alt="Official seal of Barangay Sabang" />
               <div>
                 <strong>Barangay Disaster Rescue System</strong>
                 <span>{label}</span>

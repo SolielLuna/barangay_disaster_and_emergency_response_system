@@ -1,13 +1,13 @@
 # BDRS: Business Rules and Final ERD
 
-System: BDRS, a hazard reporting and emergency response system for **Brgy. Cotcot, Liloan, Cebu**.
+System: BDRS, a hazard reporting and emergency response system for **Brgy. Sabang, Danao City, Cebu**.
 Database: MySQL 8 (`database/schema.sql`). Main table: `incidents` (full CRUD).
 
 ## Figure 1.1 Entity Relationship Diagram of BDRS
 
 ![Entity Relationship Diagram of BDRS](ERD.png)
 
-*Figure 1.1  Entity Relationship Diagram of BDRS (Brgy. Cotcot, Liloan). The editable vector version is `ERD.svg`.*
+*Figure 1.1  Entity Relationship Diagram of BDRS (Brgy. Sabang, Danao City). The editable vector version is `ERD.svg`.*
 
 **Relationships:**
 
@@ -32,7 +32,7 @@ A ready-made diagram of the final ERD is in `docs/ERD.png` (and `docs/ERD.svg`).
 ## 1. Business rules
 
 **Jurisdiction**
-- BR-01: The system serves exactly one barangay (Brgy. Cotcot, Liloan). The map cannot leave its limits.
+- BR-01: The system serves exactly one barangay (Brgy. Sabang, Danao City). The map cannot leave its limits.
 - BR-02: A report, evacuation center, or hazard zone must be located inside the barangay boundary.
 
 **Users and roles**
@@ -53,7 +53,7 @@ A ready-made diagram of the final ERD is in `docs/ERD.png` (and `docs/ERD.svg`).
 - BR-12: Statuses go in order: Reported, Verified, Assigned, En Route, On Scene, Resolved. They never go backward, with one exception: a responder who declines an assignment sends the incident back to Verified (BR-14).
 - BR-13: Only an Officer or Admin verifies a report and assigns a responder (to a Verified report, using an available responder). Officers do not start, arrive at, or resolve incidents. They see the responder's confirmations.
 - BR-14: The assigned responder must first accept the assignment (the time is stored in `responder_confirmed_at`), or decline it, which returns the incident to Verified so another responder can be assigned. A responder works on at most one unresolved incident at a time.
-- BR-15: Only the assigned responder starts the trip (En Route). The system then gets a road route from the responder's position to the incident, and the responder moves along it (simulated). When the trip ends, the responder confirms arrival, and only then does the status become On Scene.
+- BR-15: Only the assigned responder starts the trip (En Route). The system then gets a road route from the responder's position to the incident, and the responder moves along it, shown from the responder's live GPS (or simulated when GPS is not shared). When the trip ends, the responder confirms arrival, and only then does the status become On Scene.
 - BR-16: Only the assigned responder confirms the incident is resolved. This makes the responder available and sends them back to base along a road route.
 - BR-17: Every status change is stored with its time (the timeline).
 - BR-18: A responder can switch between available and off duty only while not working on an incident.

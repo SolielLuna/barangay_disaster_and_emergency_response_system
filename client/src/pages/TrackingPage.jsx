@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Marker, Polyline, Popup, useMap } from 'react-leaflet'
-import { ShieldCheck, UserPlus, Send, Flag, CircleCheck, MapPin, ThumbsUp, ThumbsDown } from 'lucide-react'
+import { ShieldCheck, UserPlus, Send, Flag, CircleCheck, MapPin, ThumbsUp, ThumbsDown, Radio } from 'lucide-react'
 import BarangayMap from '../components/map/BarangayMap.jsx'
 import { pin } from '../components/map/markers.js'
 import StatusTimeline from '../components/incidents/StatusTimeline.jsx'
@@ -27,7 +27,7 @@ function FitTo({ incidentRef, points }) {
 export default function TrackingPage() {
   const { user, can } = useAuth()
   const {
-    incidents, responders, speed, loaded, setSpeed,
+    incidents, responders, speed, loaded, setSpeed, sharing, setSharing, gps,
     verifyIncident, assignResponder, acceptAssignment, declineAssignment, startEnRoute, confirmArrival, confirmResolved,
   } = useIncidents()
   const [params, setParams] = useSearchParams()
@@ -75,12 +75,13 @@ export default function TrackingPage() {
   const canVerify = selected.status === 'Reported' && can('verifyIncident')
   const canAssign = selected.status === 'Verified' && can('assignResponder')
 
+  const live = !!responder?.live
   const remaining = route && responder && traveling ? remainingMeters(route.path, [responder.lat, responder.lng]) : null
-  const etaMinutes = remaining != null ? Math.max(1, Math.round(remaining / ((route.distance / route.duration) * speed) / 60)) : null
+  const etaMinutes = remaining != null ? Math.max(1, Math.round(remaining / ((route.distance / route.duration) * (live ? 1 : speed)) / 60)) : null
 
   const stateText = {
     Assigned: accepted ? 'Accepted the assignment' : 'Waiting to accept the assignment',
-    'En Route': traveling ? 'Traveling along the road route (simulated)' : 'Reached the scene, will confirm arrival',
+    'En Route': traveling ? `Traveling along the road route (${live ? 'live GPS' : 'simulated'})` : 'Reached the scene, will confirm arrival',
     'On Scene': 'On scene',
     Resolved: 'Confirmed resolved. Heading back to base.',
   }[selected.status]
@@ -100,8 +101,10 @@ export default function TrackingPage() {
 
   return (
     <div className="stack">
-      <div className="sim-note">
-        <strong>Simulation:</strong> the responder's movement is simulated along the real road route. It is not live GPS from a phone.
+      <div className={`sim-note ${live ? 'sim-note--live' : ''}`}>
+        {live
+          ? <><strong>Live GPS:</strong> the responder's position comes from their own device and updates every few seconds.</>
+          : <><strong>Simulated position:</strong> this responder is not sharing a GPS location, so the movement along the real road route is simulated. A responder can turn on <em>Share live location</em> to track live.</>}
       </div>
 
       <div className="track-layout">
@@ -198,9 +201,24 @@ export default function TrackingPage() {
               )}
               {isMine && selected.status === 'Resolved' && <p className="note" style={{ marginTop: 0 }}>You confirmed this incident as resolved.</p>}
 
+              {user.responderId && (
+                <div style={{ marginTop: 18 }}>
+                  <button className={`btn ${sharing ? '' : 'btn--ghost'}`} onClick={() => setSharing(!sharing)}>
+                    <Radio size={18} /> {sharing ? 'Sharing live location (tap to stop)' : 'Share live location'}
+                  </button>
+                  <p className="note" style={{ marginBottom: 0 }}>
+                    {gps.error
+                      ? gps.error
+                      : sharing
+                        ? (gps.sentAt ? `Sending your GPS (accuracy about ${gps.accuracy} m). Keep this page open.` : 'Waiting for your device location...')
+                        : 'Turn this on before you start En Route so officers and residents see your real position.'}
+                  </p>
+                </div>
+              )}
+
               {can('viewResponders') && (
                 <div style={{ marginTop: 18 }}>
-                  <span className="note" style={{ display: 'block', marginTop: 0, marginBottom: 6 }}>Travel speed (1x is real time)</span>
+                  <span className="note" style={{ display: 'block', marginTop: 0, marginBottom: 6 }}>Simulation speed (1x is real time; only used when a responder is not sharing GPS)</span>
                   <div className="seg">
                     {SIM_SPEEDS.map((s) => <button key={s} className={speed === s ? 'seg--on' : ''} onClick={() => setSpeed(s)}>{s}x</button>)}
                   </div>
@@ -221,7 +239,7 @@ export default function TrackingPage() {
                 {route && <Polyline positions={route.path} pathOptions={{ color: '#1d467f', weight: 5 }} />}
                 {responder && selected.status !== 'Resolved' && (
                   <Marker position={[responder.lat, responder.lng]} icon={pin('#0b2545', 'R')} zIndexOffset={500}>
-                    <Popup>{responder.name} (simulated position)</Popup>
+                    <Popup>{responder.name} ({live ? 'live GPS' : 'simulated position'})</Popup>
                   </Marker>
                 )}
               </BarangayMap>

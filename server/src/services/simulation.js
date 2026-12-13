@@ -1,7 +1,9 @@
 import { pool } from '../config/db.js'
 import { pointAlongPath } from '../utils/geo.js'
+import { isLive } from './liveLocation.js'
 
-// SIMULATED responder movement along REAL road routes (not real GPS).
+// SIMULATED responder movement along REAL road routes. Used only when a responder is NOT sharing
+// live GPS (see liveLocation.js); a responder who is sharing GPS is skipped below.
 // Each second, a responder with an active route advances along that route at the route's own
 // average speed (distance / duration) times the speed setting. The position is saved in MySQL,
 // so everyone sees the same movement. When the route ends, the incident becomes "On Scene".
@@ -39,6 +41,7 @@ async function tick() {
        FROM responder_routes rt JOIN responders r ON r.responder_id = rt.responder_id`
     )
     for (const rt of routes) {
+      if (isLive(rt.rid)) continue // real GPS is coming in, do not move this responder
       const metersPerSecond = Math.max(2, rt.distance / Math.max(rt.duration, 1))
       const progress = rt.progress + metersPerSecond * speed
       const path = JSON.parse(rt.pathJson)

@@ -35,9 +35,10 @@ export default function HazardZoneForm({ initial, onSubmit, onCancel }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form className="zone-form" onSubmit={submit} noValidate>
+      <div className="zone-form__fields">
       <FormField label="Name" htmlFor="z-name" error={errors.name}>
-        <input id="z-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Example: Cotcot River flood-prone area" />
+        <input id="z-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Example: Sabang coastal flood-prone area" />
       </FormField>
       <FormField label="Hazard type" htmlFor="z-type">
         <select id="z-type" value={type} onChange={(e) => setType(e.target.value)}>
@@ -52,9 +53,12 @@ export default function HazardZoneForm({ initial, onSubmit, onCancel }) {
       <FormField label="Radius (meters)" htmlFor="z-radius" error={errors.radius}>
         <input id="z-radius" type="number" min="20" max="2000" value={radius} onChange={(e) => setRadius(e.target.value)} />
       </FormField>
+      </div>
+      <div className="zone-form__map">
       <FormField label="Center of the zone" error={errors.pos}>
         <LocationPicker value={pos} onChange={setPos} height={260} />
       </FormField>
+      </div>
       {serverError && <div className="form-error" role="alert">{serverError}</div>}
       <div className="modal__actions">
         <button type="button" className="btn btn--ghost" onClick={onCancel} disabled={saving}>Cancel</button>

@@ -169,7 +169,7 @@ export default function MapPage() {
 
           {showResponders && filters.responders && responders.map((r) => (
             <Marker key={r.id} position={[r.lat, r.lng]} icon={pin('#0b2545', 'R')}>
-              <Popup><div className="pop"><h4>{r.name}</h4><p>Unit: {r.unit}</p><p>{r.available ? 'Available' : 'Busy or off duty'}</p><p>Simulated position</p></div></Popup>
+              <Popup><div className="pop"><h4>{r.name}</h4><p>Unit: {r.unit}</p><p>{r.available ? 'Available' : 'Busy or off duty'}</p><p>{r.live ? 'Live GPS position' : 'Simulated position'}</p></div></Popup>
             </Marker>
           ))}
 
