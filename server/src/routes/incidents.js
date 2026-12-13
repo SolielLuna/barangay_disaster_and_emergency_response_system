@@ -140,7 +140,8 @@ router.delete('/:ref', asyncHandler(async (req, res) => {
 
 async function lockIncident(conn, ref) {
   const [rows] = await conn.query(
-    `SELECT i.incident_id AS id, i.assigned_responder_id AS responderId, i.latitude AS lat, i.longitude AS lng, st.name AS status
+    `SELECT i.incident_id AS id, i.assigned_responder_id AS responderId, i.responder_confirmed_at AS confirmedAt,
+            i.latitude AS lat, i.longitude AS lng, st.name AS status
      FROM incidents i JOIN incident_statuses st ON st.status_id = i.current_status_id
      WHERE i.reference_no = ? FOR UPDATE`,
     [ref]
@@ -154,6 +155,12 @@ function assertMayAct(user, inc) {
   if (can(user.role, 'viewAllIncidents')) return
   if (user.responderId && user.responderId === inc.responderId) return
   throw new HttpError(403, 'This incident is not assigned to you.')
+}
+
+// Accepting or declining is the assigned responder's own decision, so staff cannot do it for them.
+function assertAssignedResponder(user, inc) {
+  if (user.responderId && user.responderId === inc.responderId) return
+  throw new HttpError(403, 'Only the responder assigned to this incident can do this.')
 }
 
 // Runs a status step inside one database transaction.
@@ -185,10 +192,28 @@ step('/:ref/assign', 'assignResponder', async (conn, req, inc) => {
   const [rs] = await conn.query('SELECT responder_id, is_available FROM responders WHERE responder_id = ? FOR UPDATE', [responderId])
   if (!rs[0]) throw new HttpError(400, 'Choose a responder.')
   if (!rs[0].is_available) throw new HttpError(409, 'That responder is not available.')
-  await conn.query('UPDATE incidents SET assigned_responder_id = ? WHERE incident_id = ?', [responderId, inc.id])
+  await conn.query('UPDATE incidents SET assigned_responder_id = ?, responder_confirmed_at = NULL WHERE incident_id = ?', [responderId, inc.id])
   await conn.query('UPDATE responders SET is_available = 0 WHERE responder_id = ?', [responderId])
   await conn.query('DELETE FROM responder_routes WHERE responder_id = ?', [responderId]) // stop any trip back to base
   await setStatus(conn, inc.id, 'Assigned', req.user.id)
+})
+
+// The assigned responder accepts the assignment (this is the confirmation the officer sees).
+step('/:ref/accept', 'updateResponseStatus', async (conn, req, inc) => {
+  assertAssignedResponder(req.user, inc)
+  if (inc.status !== 'Assigned') throw new HttpError(409, 'Only an Assigned incident can be accepted.')
+  if (inc.confirmedAt) throw new HttpError(409, 'You already accepted this assignment.')
+  await conn.query('UPDATE incidents SET responder_confirmed_at = ?, updated_at = ? WHERE incident_id = ?', [new Date(), new Date(), inc.id])
+})
+
+// The assigned responder cannot take the job: the incident goes back to Verified so an officer
+// can assign someone else.
+step('/:ref/decline', 'updateResponseStatus', async (conn, req, inc) => {
+  assertAssignedResponder(req.user, inc)
+  if (inc.status !== 'Assigned' || inc.confirmedAt) throw new HttpError(409, 'Only an assignment you have not accepted yet can be declined.')
+  await conn.query('UPDATE incidents SET assigned_responder_id = NULL, responder_confirmed_at = NULL WHERE incident_id = ?', [inc.id])
+  await conn.query('UPDATE responders SET is_available = 1 WHERE responder_id = ?', [inc.responderId])
+  await setStatus(conn, inc.id, 'Verified', req.user.id)
 })
 
 // Dispatch: ask the routing service for the real road route, then start the trip.
@@ -197,6 +222,7 @@ router.post('/:ref/dispatch', requirePerm('updateResponseStatus'), asyncHandler(
   if (!row || !mayView(req.user, row)) throw new HttpError(404, 'Incident not found.')
   assertMayAct(req.user, row)
   if (row.status !== 'Assigned') throw new HttpError(409, 'Only an Assigned incident can be dispatched.')
+  if (!row.confirmedAt) throw new HttpError(409, 'Accept the assignment first.')
 
   const [rs] = await pool.query('SELECT last_latitude AS lat, last_longitude AS lng FROM responders WHERE responder_id = ?', [row.responderId])
   const route = await getRoute({ lat: rs[0].lat, lng: rs[0].lng }, { lat: row.lat, lng: row.lng }, 'car') // 503 if unreachable
