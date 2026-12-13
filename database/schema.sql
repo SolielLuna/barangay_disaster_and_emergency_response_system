@@ -66,7 +66,7 @@ CREATE TABLE users (
   created_at     DATETIME NOT NULL,
   FOREIGN KEY (role_id) REFERENCES roles(role_id)
 );
-
+//
 CREATE TABLE responders (
   responder_id      INT PRIMARY KEY AUTO_INCREMENT,
   user_id           INT NULL UNIQUE,
