@@ -1,0 +1,79 @@
+/* Opening animation of the dashboard. Pairs with components/layout/DashboardIntro.jsx. */
+
+.di-root { position: fixed; inset: 0; z-index: 1000; cursor: pointer; overflow: hidden; }
+
+/* Dark screen. A circle (--r) is cut out of it from the logo's landing spot, which opens the dashboard. */
+.di-bg {
+  position: absolute; inset: 0; --r: -3px;
+  background: radial-gradient(circle at 50% 45%, #1d4a8a 0%, #0b2545 42%, #061427 100%);
+  -webkit-mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent var(--r), #000 calc(var(--r) + 2px));
+          mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent var(--r), #000 calc(var(--r) + 2px));
+}
+
+/* Soft red glow behind the logo (same red as the logo's own glow) */
+.di-glow {
+  --gw: min(64vmin, 440px);
+  position: absolute; left: 50%; top: var(--y0); width: var(--gw); height: var(--gw);
+  margin: calc(var(--gw) / -2) 0 0 calc(var(--gw) / -2); border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 90, 102, .34), rgba(255, 90, 102, 0) 65%);
+  animation: di-breathe 1.8s ease-in-out infinite; transition: opacity .45s;
+}
+
+.di-caption {
+  position: absolute; left: 0; right: 0; text-align: center; color: #fff; padding: 0 20px;
+  animation: di-fade .6s .35s ease backwards; transition: opacity .35s;
+}
+.di-caption strong { display: block; font-size: clamp(16px, 4.2vw, 22px); letter-spacing: .02em; }
+.di-caption span { display: block; margin-top: 4px; font-size: 13px; opacity: .7; }
+
+/* The logo sits exactly on the sidebar logo; its transform moves it to the center and back. */
+.di-logo {
+  position: absolute; transform-origin: center;
+  transition: transform .75s cubic-bezier(.65, 0, .25, 1), opacity .35s;
+}
+.di-logo img { display: block; width: 100%; height: 100%; animation: di-pop .7s cubic-bezier(.2, .9, .3, 1.2) backwards; }
+.di-root[data-phase='reveal'] .di-logo--fades { opacity: 0; }
+
+.di-root:not([data-phase='center']) .di-glow,
+.di-root:not([data-phase='center']) .di-caption { opacity: 0; }
+
+@keyframes di-pop { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } }
+@keyframes di-fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes di-breathe { 0%, 100% { transform: scale(.88); } 50% { transform: scale(1.08); } }
+
+/* ---- The dashboard itself while the circle opens ---- */
+@keyframes di-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes di-slide { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+@keyframes di-unblur { from { filter: blur(6px); } to { filter: blur(0); } }
+
+/* Hidden until the circle starts to open (they are behind the dark screen anyway) */
+.app--intro:not(.app--reveal) .stack > *,
+.app--intro:not(.app--reveal) .nav__link,
+.app--intro:not(.app--reveal) .topbar { opacity: 0; }
+
+.app--reveal .main { animation: di-unblur .9s ease both; }
+.app--reveal .topbar { animation: di-rise .5s ease .1s both; }
+.app--reveal .stack > * { animation: di-rise .6s cubic-bezier(.2, .8, .2, 1) calc(var(--i, 8) * 80ms + 250ms) both; }
+.app--reveal .nav__link { animation: di-slide .45s cubic-bezier(.2, .8, .2, 1) calc(var(--n, 10) * 55ms + 150ms) both; }
+.app--reveal .stack > :nth-child(1) { --i: 0; }
+.app--reveal .stack > :nth-child(2) { --i: 1; }
+.app--reveal .stack > :nth-child(3) { --i: 2; }
+.app--reveal .stack > :nth-child(4) { --i: 3; }
+.app--reveal .stack > :nth-child(5) { --i: 4; }
+.app--reveal .stack > :nth-child(6) { --i: 5; }
+.app--reveal .stack > :nth-child(7) { --i: 6; }
+.app--reveal .stack > :nth-child(8) { --i: 7; }
+.app--reveal .nav__link:nth-child(1) { --n: 0; }
+.app--reveal .nav__link:nth-child(2) { --n: 1; }
+.app--reveal .nav__link:nth-child(3) { --n: 2; }
+.app--reveal .nav__link:nth-child(4) { --n: 3; }
+.app--reveal .nav__link:nth-child(5) { --n: 4; }
+.app--reveal .nav__link:nth-child(6) { --n: 5; }
+.app--reveal .nav__link:nth-child(7) { --n: 6; }
+.app--reveal .nav__link:nth-child(8) { --n: 7; }
+.app--reveal .nav__link:nth-child(9) { --n: 8; }
+.app--reveal .nav__link:nth-child(10) { --n: 9; }
+
+@media (prefers-reduced-motion: reduce) {
+  .di-root { display: none; }
+}

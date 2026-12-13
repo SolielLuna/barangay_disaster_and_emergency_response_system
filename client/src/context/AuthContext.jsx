@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { api, getToken, setToken, setUnauthorizedHandler } from '../api/client.js'
+import { INTRO_FLAG } from '../config/constants.js'
 
 // Sign-in is checked by the server. The server also sends the list of permissions of the
 // signed-in user, so menus and buttons match what the server will actually allow.
@@ -45,6 +46,7 @@ export function AuthProvider({ children }) {
       const data = await api.post('/api/auth/login', { email, password })
       setToken(data.token)
       setUser(data.user)
+      try { sessionStorage.setItem(INTRO_FLAG, '1') } catch { /* private mode: no intro, no problem */ }
       return { ok: true }
     } catch (err) {
       return { ok: false, error: err.message }

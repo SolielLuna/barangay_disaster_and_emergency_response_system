@@ -29,3 +29,6 @@ export function shelterStatus(s) {
   if (pct >= 80) return { label: 'Nearly Full', tone: 'orange', pct }
   return { label: 'Available', tone: 'green', pct }
 }
+
+// Set at login, read once by the dashboard to play its opening animation.
+export const INTRO_FLAG = 'bdrs-dashboard-intro'
