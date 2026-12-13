@@ -80,7 +80,7 @@ CREATE TABLE responders (
   last_location_at  DATETIME NULL,
   FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE SET NULL
 );
-
+//
 CREATE TABLE hazard_types (
   hazard_type_id  INT PRIMARY KEY AUTO_INCREMENT,
   name            VARCHAR(30) NOT NULL UNIQUE
