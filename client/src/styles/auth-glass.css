@@ -1,0 +1,164 @@
+/* ===== Login / Sign Up: glass card with swapping panels (storm-blue theme) ===== */
+.rescue-scene--wide { max-width: 760px; }
+
+.ag-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.ag-card {
+  --ag-accent: #35a7ff;
+  --ag-accent-2: #1a64c8;
+  --ease: cubic-bezier(.7, 0, .2, 1);
+  position: relative;
+  width: 100%;
+  height: 560px;
+  overflow: hidden;
+  border-radius: 22px;
+  color: #fff;
+  background: rgba(7, 20, 42, .62);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(120, 190, 255, .35);
+  box-shadow: 0 0 40px rgba(53, 167, 255, .25), inset 0 0 30px rgba(53, 167, 255, .06);
+  animation: ag-glow 4s ease-in-out infinite;
+}
+@keyframes ag-glow { 50% { box-shadow: 0 0 62px rgba(53, 167, 255, .42), inset 0 0 36px rgba(53, 167, 255, .1); } }
+
+/* ---- welcome panel (diagonal edge) ---- */
+.ag-welcome {
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 52%;
+  z-index: 2;
+  padding: 28px 34px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  background: linear-gradient(135deg, rgba(53, 167, 255, .38), rgba(13, 52, 104, .55) 60%, rgba(7, 20, 42, .5));
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%);
+  transition: transform .8s var(--ease), clip-path .8s var(--ease);
+}
+.ag-card--login .ag-welcome {
+  transform: translateX(92.3%);
+  clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.ag-brand { display: flex; align-items: center; gap: 10px; text-align: left; align-self: flex-start; }
+.ag-card--login .ag-brand { margin-left: 46px; } /* panel's slanted edge is on the left in Login mode */
+.ag-brand img { width: 40px; height: 40px; object-fit: contain; flex: 0 0 40px; }
+.ag-brand strong { display: block; font-size: 13px; line-height: 1.2; }
+.ag-brand span { font-size: 11px; opacity: .75; }
+
+.ag-welcome { position: absolute; }
+.ag-wtext {
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  padding: 0 36px 0 30px;
+  transform: translateY(-50%);
+  opacity: 0;
+  filter: blur(6px);
+  transition: opacity .45s, filter .45s;
+}
+.ag-card--login .ag-wtext { padding: 0 30px 0 52px; }
+.ag-wtext.is-active { opacity: 1; filter: none; transition-delay: .3s; }
+.ag-wtext h2 { font-size: 28px; letter-spacing: .5px; margin-bottom: 10px; text-shadow: 0 0 18px rgba(53, 167, 255, .7); }
+.ag-wtext p { font-size: 14px; line-height: 1.5; opacity: .88; }
+
+/* ---- forms ---- */
+.ag-forms {
+  position: absolute;
+  top: 0; bottom: 0; right: 0;
+  width: 50%;
+  z-index: 1;
+  transition: transform .8s var(--ease);
+}
+.ag-card--login .ag-forms { transform: translateX(-100%); }
+
+.ag-form {
+  position: absolute;
+  inset: 0;
+  padding: 28px 34px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  overflow-y: auto;
+  opacity: 0;
+  visibility: hidden;
+  filter: blur(8px);
+  transition: opacity .45s, filter .45s, visibility 0s .45s;
+}
+.ag-form.is-active { opacity: 1; visibility: visible; filter: none; transition: opacity .5s .3s, filter .5s .3s, visibility 0s; }
+.ag-form h3 { text-align: center; font-size: 24px; margin-bottom: 4px; text-shadow: 0 0 14px rgba(53, 167, 255, .6); }
+
+.ag-input { position: relative; display: flex; align-items: center; }
+.ag-icon { position: absolute; left: 12px; color: #8fd0ff; pointer-events: none; }
+.ag-input input {
+  width: 100%;
+  height: 42px;
+  padding: 0 40px 0 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(140, 200, 255, .3);
+  background: rgba(255, 255, 255, .07);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.ag-input input::placeholder { color: rgba(220, 238, 255, .6); }
+.ag-input input:focus {
+  outline: none;
+  border-color: var(--ag-accent);
+  background: rgba(255, 255, 255, .11);
+  box-shadow: 0 0 0 3px rgba(53, 167, 255, .25), 0 0 14px rgba(53, 167, 255, .35);
+}
+.ag-field--bad .ag-input input { border-color: #ff7a88; }
+.ag-eye { position: absolute; right: 8px; background: none; border: 0; color: #8fd0ff; padding: 6px; display: grid; place-items: center; }
+.ag-eye:hover { color: #fff; }
+.ag-err { display: block; margin-top: 4px; font-size: 12px; color: #ffa3ad; }
+
+.ag-btn {
+  height: 44px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 999px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  background: linear-gradient(90deg, #2aa1ff, var(--ag-accent-2));
+  box-shadow: 0 0 18px rgba(42, 161, 255, .55);
+  transition: filter .2s, transform .2s;
+}
+.ag-btn:hover:not(:disabled) { filter: brightness(1.15); transform: translateY(-1px); }
+.ag-btn:disabled { opacity: .6; cursor: not-allowed; }
+
+.ag-switch { text-align: center; font-size: 13px; color: rgba(220, 238, 255, .8); }
+.ag-link { background: none; border: 0; padding: 0; color: #7cc8ff; font-weight: 700; text-decoration: underline; }
+.ag-link:hover { color: #fff; }
+.ag-ok, .ag-bad { font-size: 13px; padding: 8px 12px; border-radius: 8px; }
+.ag-ok { background: rgba(31, 157, 85, .25); border: 1px solid rgba(80, 220, 140, .5); }
+.ag-bad { background: rgba(214, 40, 57, .22); border: 1px solid rgba(255, 122, 136, .5); color: #ffc4ca; }
+
+/* ---- phones and small tablets: stacked, no side-swap ---- */
+@media (max-width: 699px) {
+  .ag-card { height: auto; display: flex; flex-direction: column; border-radius: 18px; }
+  .ag-welcome,
+  .ag-card--login .ag-welcome {
+    position: relative; width: 100%; transform: none; clip-path: none;
+    padding: 16px 20px; align-items: flex-start; text-align: left; gap: 10px;
+  }
+  .ag-card--login .ag-brand { margin-left: 0; }
+  .ag-wtext, .ag-card--login .ag-wtext { position: static; transform: none; padding: 0; filter: none; display: none; opacity: 1; }
+  .ag-wtext.is-active { display: block; }
+  .ag-wtext h2 { font-size: 20px; margin-bottom: 0; }
+  .ag-wtext p { display: none; }
+  .ag-forms, .ag-card--login .ag-forms { position: relative; width: 100%; transform: none; }
+  .ag-form { position: relative; inset: auto; padding: 18px 20px 22px; display: none; opacity: 1; visibility: visible; filter: none; }
+  .ag-form.is-active { display: flex; animation: ag-in .5s; }
+}
+@keyframes ag-in { from { opacity: 0; transform: translateY(10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ag-card, .ag-welcome, .ag-forms, .ag-form, .ag-wtext { animation: none !important; transition: none !important; }
+}

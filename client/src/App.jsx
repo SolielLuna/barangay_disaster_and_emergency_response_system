@@ -1,8 +1,7 @@
 import { Routes, Route } from 'react-router-dom'
 import Layout from './components/layout/Layout.jsx'
 import { RequireAuth, RequirePermission } from './components/layout/Guards.jsx'
-import LoginPage from './pages/LoginPage.jsx'
-import RegisterPage from './pages/RegisterPage.jsx'
+import AuthPage from './pages/AuthPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import MapPage from './pages/MapPage.jsx'
 import ReportPage from './pages/ReportPage.jsx'
@@ -22,8 +21,8 @@ const Guard = ({ perm, children }) => <RequirePermission perm={perm}>{children}<
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/login" element={<AuthPage />} />
+      <Route path="/register" element={<AuthPage />} />
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
           <Route path="/" element={<DashboardPage />} />
