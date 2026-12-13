@@ -1,13 +1,13 @@
 # BDRS: Business Rules and Final ERD
 
-System: BDRS, a hazard reporting and emergency response system for **Brgy. Cotcot, Liloan, Cebu**.
+System: BDRS, a hazard reporting and emergency response system for **Brgy. Sabang, Danao City, Cebu**.
 Database: MySQL 8 (`database/schema.sql`). Main table: `incidents` (full CRUD).
 
 ## Figure 1.1 Entity Relationship Diagram of BDRS
 
 ![Entity Relationship Diagram of BDRS](ERD.png)
 
-*Figure 1.1  Entity Relationship Diagram of BDRS (Brgy. Cotcot, Liloan). The editable vector version is `ERD.svg`.*
+*Figure 1.1  Entity Relationship Diagram of BDRS (Brgy. Sabang, Danao City). The editable vector version is `ERD.svg`.*
 
 **Relationships:**
 
@@ -23,7 +23,6 @@ Database: MySQL 8 (`database/schema.sql`). Main table: `incidents` (full CRUD).
 - One **responder** follows at most one **responder_route** at a time, and one **incident** can have many routes (the trip to it, and later the trip back).
 - One **alert level** can be used by many **alert_updates** and many **broadcasts**.
 - One **user** (an officer or admin) can issue many **alert_updates** and write many **broadcasts**.
-- One **contact category** can group many **emergency_contacts**.
 - **barangay** and **evacuation_centers** have no foreign keys: the barangay row holds the limits that every location is checked against, and evacuation centers are read on their own.
 
 ---
@@ -33,7 +32,7 @@ A ready-made diagram of the final ERD is in `docs/ERD.png` (and `docs/ERD.svg`).
 ## 1. Business rules
 
 **Jurisdiction**
-- BR-01: The system serves exactly one barangay (Brgy. Cotcot, Liloan). The map cannot leave its limits.
+- BR-01: The system serves exactly one barangay (Brgy. Sabang, Danao City). The map cannot leave its limits.
 - BR-02: A report, evacuation center, or hazard zone must be located inside the barangay boundary.
 
 **Users and roles**
@@ -54,7 +53,7 @@ A ready-made diagram of the final ERD is in `docs/ERD.png` (and `docs/ERD.svg`).
 - BR-12: Statuses go in order: Reported, Verified, Assigned, En Route, On Scene, Resolved. They never go backward, with one exception: a responder who declines an assignment sends the incident back to Verified (BR-14).
 - BR-13: Only an Officer or Admin verifies a report and assigns a responder (to a Verified report, using an available responder). Officers do not start, arrive at, or resolve incidents. They see the responder's confirmations.
 - BR-14: The assigned responder must first accept the assignment (the time is stored in `responder_confirmed_at`), or decline it, which returns the incident to Verified so another responder can be assigned. A responder works on at most one unresolved incident at a time.
-- BR-15: Only the assigned responder starts the trip (En Route). The system then gets a road route from the responder's position to the incident, and the responder moves along it (simulated). When the trip ends, the responder confirms arrival, and only then does the status become On Scene.
+- BR-15: Only the assigned responder starts the trip (En Route). The system then gets a road route from the responder's position to the incident, and the responder moves along it, shown from the responder's live GPS (or simulated when GPS is not shared). When the trip ends, the responder confirms arrival, and only then does the status become On Scene.
 - BR-16: Only the assigned responder confirms the incident is resolved. This makes the responder available and sends them back to base along a road route.
 - BR-17: Every status change is stored with its time (the timeline).
 - BR-18: A responder can switch between available and off duty only while not working on an incident.
@@ -64,12 +63,11 @@ A ready-made diagram of the final ERD is in `docs/ERD.png` (and `docs/ERD.svg`).
 - BR-20: An evacuation center has a name, address, location, capacity (at least 1) and occupancy (0 up to the capacity). Only Admins change them.
 - BR-21: The center status is calculated: below 80% is Available, 80% to 99% is Nearly Full, 100% is Full.
 
-**Alerts, broadcasts, contacts**
+**Alerts and broadcasts**
 - BR-22: There is always one current alert level (GREEN, YELLOW, ORANGE, RED): the newest alert update. Officers and Admins change it.
 - BR-23: Officers and Admins publish broadcasts (title 3+ characters, message 10+ characters). Only Admins delete them.
-- BR-24: Emergency contacts are grouped in categories. Only Admins add, edit, or delete them. Everyone can view them.
 
-## 2. Entities (18 tables)
+## 2. Entities (16 tables)
 
 | Entity | Primary key | Foreign keys | Main attributes |
 |---|---|---|---|
@@ -89,8 +87,6 @@ A ready-made diagram of the final ERD is in `docs/ERD.png` (and `docs/ERD.svg`).
 | ALERT_LEVELS | level_id | none | code (unique), title, action_text, color_hex |
 | ALERT_UPDATES | alert_id | level_id, issued_by | note, issued_at |
 | BROADCASTS | broadcast_id | level_id, author_id | title, message, created_at |
-| CONTACT_CATEGORIES | category_id | none | name (unique), icon, sort_order |
-| EMERGENCY_CONTACTS | contact_id | category_id | name, role_title, phone, is_hotline |
 
 Not stored because they are calculated: evacuation center status (BR-21), the current alert level (newest ALERT_UPDATES row), the progress and ETA of a responder (from the route), and who can see which incident (BR-11).
 
@@ -113,7 +109,6 @@ Not stored because they are calculated: evacuation center status (BR-21), the cu
 | INCIDENTS to RESPONDER_ROUTES | one to zero-or-many | BR-15 |
 | ALERT_LEVELS to ALERT_UPDATES, BROADCASTS | one to many | BR-22, BR-23 |
 | USERS to ALERT_UPDATES, BROADCASTS, HAZARD_ZONES | one to many | BR-19, 22, 23 |
-| CONTACT_CATEGORIES to EMERGENCY_CONTACTS | one to many | BR-24 |
 
 BARANGAY and EVACUATION_CENTERS have no foreign keys: BARANGAY holds the limits that every location is checked against, and EVACUATION_CENTERS is read on its own.
 
@@ -142,7 +137,6 @@ erDiagram
   USERS ||--o{ ALERT_UPDATES : issues
   ALERT_LEVELS ||--o{ BROADCASTS : tags
   USERS ||--o{ BROADCASTS : writes
-  CONTACT_CATEGORIES ||--o{ EMERGENCY_CONTACTS : groups
 
   BARANGAY { int barangay_id PK
              string name
@@ -243,14 +237,4 @@ erDiagram
                text message
                int author_id FK
                datetime created_at }
-  CONTACT_CATEGORIES { int category_id PK
-                       string name UK
-                       string icon
-                       int sort_order }
-  EMERGENCY_CONTACTS { int contact_id PK
-                       int category_id FK
-                       string name
-                       string role_title
-                       string phone
-                       boolean is_hotline }
 ```

@@ -18,7 +18,6 @@ export const NAV_ITEMS = [
   { to: '/shelters',      label: 'Evacuation Centers',     icon: 'Home',            perm: 'monitorShelters' },
   { to: '/hazard-zones',  label: 'Hazard Zones',           icon: 'Layers',          perm: 'manageHazardZones' },
   { to: '/alerts',        label: 'Alerts',                 icon: 'Megaphone',       perm: 'viewAlerts' },
-  { to: '/contacts',      label: 'Emergency Contacts',     icon: 'Phone',           perm: 'viewContacts' },
   { to: '/instructions',  label: 'Emergency Instructions', icon: 'BookOpen',        perm: 'viewInstructions' },
   { to: '/users',         label: 'Users',                  icon: 'Users',           perm: 'manageUsers' },
 ]

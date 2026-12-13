@@ -1,5 +1,5 @@
 -- =====================================================================
--- BDRS database (MySQL 8) for Brgy. Cotcot, Liloan, Cebu
+-- BDRS database (MySQL 8) for Brgy. Sabang, Danao City, Cebu
 -- Creates the database, the tables, and the starting data.
 --
 -- Run it once:   mysql -u root -p < database/schema.sql
@@ -14,8 +14,7 @@ CREATE DATABASE IF NOT EXISTS bdrs
 USE bdrs;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS responder_routes, role_permissions, permissions, emergency_contacts, contact_categories,
-  broadcasts, alert_updates, alert_levels, evacuation_centers, hazard_zones, incident_status_history,
+DROP TABLE IF EXISTS responder_routes, role_permissions, permissions, broadcasts, alert_updates, alert_levels, evacuation_centers, hazard_zones, incident_status_history,
   incidents, incident_statuses, hazard_types, responders, users, roles, barangay;
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -204,39 +203,21 @@ CREATE TABLE broadcasts (
   FOREIGN KEY (author_id) REFERENCES users(user_id)
 );
 
-CREATE TABLE contact_categories (
-  category_id  INT PRIMARY KEY AUTO_INCREMENT,
-  name         VARCHAR(40) NOT NULL UNIQUE,
-  icon         VARCHAR(30) NOT NULL,
-  sort_order   INT NOT NULL
-);
-
-CREATE TABLE emergency_contacts (
-  contact_id   INT PRIMARY KEY AUTO_INCREMENT,
-  category_id  INT NOT NULL,
-  name         VARCHAR(100) NOT NULL,
-  role_title   VARCHAR(100) NOT NULL,
-  phone        VARCHAR(30) NOT NULL,
-  is_hotline   TINYINT(1) NOT NULL DEFAULT 0,
-  FOREIGN KEY (category_id) REFERENCES contact_categories(category_id)
-);
-
 -- ---------------------------------------------------------------------
 -- STARTING DATA
 -- ---------------------------------------------------------------------
 
--- Brgy. Cotcot, Municipality of Liloan, Cebu. The center is the approximate point from PhilAtlas.
+-- Brgy. Sabang, Danao City, Cebu (where CTU Danao Campus is located). The center is the approximate point from PhilAtlas.
 -- The limits are a rectangle used until the exact boundary is downloaded from OpenStreetMap.
 INSERT INTO barangay (name, municipality, province, center_latitude, center_longitude,
                       min_latitude, max_latitude, min_longitude, max_longitude)
-VALUES ('Cotcot', 'Liloan', 'Cebu', 10.428500, 124.002000, 10.408500, 10.448500, 123.980000, 124.024000);
+VALUES ('Sabang', 'Danao', 'Cebu', 10.497300, 124.031100, 10.482300, 10.512300, 124.016100, 124.046100);
 
 INSERT INTO roles (role_name) VALUES ('ADMIN'), ('OFFICER'), ('RESPONDER'), ('RESIDENT');
 
 INSERT INTO permissions (permission_key, label) VALUES
   ('viewAlerts', 'View disaster alerts'),
   ('useMap', 'Use the evacuation map'),
-  ('viewContacts', 'View emergency contacts'),
   ('submitReport', 'Submit hazard reports'),
   ('trackOwnIncidents', 'Track own submitted incidents'),
   ('editOwnReport', 'Edit own report (before it is verified)'),
@@ -257,7 +238,6 @@ INSERT INTO permissions (permission_key, label) VALUES
   ('monitorShelters', 'Monitor evacuation centers'),
   ('manageShelters', 'Manage evacuation centers'),
   ('manageHazardZones', 'Manage hazard zones'),
-  ('manageContacts', 'Manage emergency contacts'),
   ('manageUsers', 'Manage user accounts'),
   ('viewStats', 'View system statistics');
 
@@ -276,9 +256,6 @@ FROM roles r JOIN permissions p
     ('OFFICER', 'useMap'),
     ('RESPONDER', 'useMap'),
     ('RESIDENT', 'useMap'),
-    ('OFFICER', 'viewContacts'),
-    ('RESPONDER', 'viewContacts'),
-    ('RESIDENT', 'viewContacts'),
     ('RESIDENT', 'submitReport'),
     ('RESIDENT', 'trackOwnIncidents'),
     ('RESIDENT', 'editOwnReport'),
@@ -314,48 +291,28 @@ INSERT INTO alert_levels (code, title, action_text, color_hex) VALUES
 
 -- Demo accounts (password for all: demo123)
 INSERT INTO users (role_id, full_name, email, password_hash, created_at) VALUES
-  (1, 'Barangay Admin',    'admin@cotcot.demo',     'scrypt$205c6863eef7b22edcaede6b87002822$9124af9cd4b07a780f2bc776148f36bb1999d7c3af28ef814b25693944b09334b0110168cbbdd63a86f35e4eb6b625d8821960f2840ced3466064ddcaac7c404', UTC_TIMESTAMP()),
-  (2, 'Barangay Officer',  'officer@cotcot.demo',   'scrypt$e989ef9bd22dca6fa193147f066eaef9$75ba0100ba93b378c6b1feaeaacd9be18b6d5f295217102cf54166c3bbf685b31d721cfd9837a3ef58c95531f46a8a43e1225e1d61b2e9a5805cd364d047c6a7', UTC_TIMESTAMP()),
-  (3, 'Barangay Responder','responder@cotcot.demo', 'scrypt$86038f7ee29af4fa81ce2579db5ffe25$328d09a2d38b7217561d0c1206367420276f5dba34e0ba49b53080e063c5a7d9d58c238dafd70e62a4ddd8dec3e98cc30580f41b12ab68cecc5ae56b2aa4b918', UTC_TIMESTAMP()),
-  (4, 'Barangay Resident', 'resident@cotcot.demo',  'scrypt$a90d6df3162a3f3ec64cf0f38aacf1d7$c8e35a9cb5fd509359cc84c80ac273749121522256d5c82be3c0c8fe7d3151d4f3a4773941416160b5768f64b708132594770af5f2e95e9c9a2d6b3027f9bdfd', UTC_TIMESTAMP());
+  (1, 'Barangay Admin',    'admin@sabang.demo',     'scrypt$205c6863eef7b22edcaede6b87002822$9124af9cd4b07a780f2bc776148f36bb1999d7c3af28ef814b25693944b09334b0110168cbbdd63a86f35e4eb6b625d8821960f2840ced3466064ddcaac7c404', UTC_TIMESTAMP()),
+  (2, 'Barangay Officer',  'officer@sabang.demo',   'scrypt$e989ef9bd22dca6fa193147f066eaef9$75ba0100ba93b378c6b1feaeaacd9be18b6d5f295217102cf54166c3bbf685b31d721cfd9837a3ef58c95531f46a8a43e1225e1d61b2e9a5805cd364d047c6a7', UTC_TIMESTAMP()),
+  (3, 'Barangay Responder','responder@sabang.demo', 'scrypt$86038f7ee29af4fa81ce2579db5ffe25$328d09a2d38b7217561d0c1206367420276f5dba34e0ba49b53080e063c5a7d9d58c238dafd70e62a4ddd8dec3e98cc30580f41b12ab68cecc5ae56b2aa4b918', UTC_TIMESTAMP()),
+  (4, 'Barangay Resident', 'resident@sabang.demo',  'scrypt$a90d6df3162a3f3ec64cf0f38aacf1d7$c8e35a9cb5fd509359cc84c80ac273749121522256d5c82be3c0c8fe7d3151d4f3a4773941416160b5768f64b708132594770af5f2e95e9c9a2d6b3027f9bdfd', UTC_TIMESTAMP());
 
 -- Responder teams. Home points are near the barangay center; the router snaps them to the nearest road.
 -- Move them to the real barangay hall / station in the app (Responders are linked to accounts on the Users page).
 INSERT INTO responders (user_id, name, unit_type, is_available, home_latitude, home_longitude,
                         last_latitude, last_longitude, last_location_at) VALUES
-  (3,    'Cotcot BDRRM Team A',    'Rescue',  1, 10.428700, 124.001800, 10.428700, 124.001800, UTC_TIMESTAMP()),
-  (NULL, 'Cotcot BDRRM Team B',    'Rescue',  1, 10.428300, 124.002400, 10.428300, 124.002400, UTC_TIMESTAMP()),
-  (NULL, 'Barangay Tanod Patrol 1','Patrol',  1, 10.429000, 124.001500, 10.429000, 124.001500, UTC_TIMESTAMP()),
-  (NULL, 'BHERT Medical Team',     'Medical', 1, 10.428000, 124.002000, 10.428000, 124.002000, UTC_TIMESTAMP());
+  (3,    'Sabang BDRRM Team A',    'Rescue',  1, 10.497500, 124.030900, 10.497500, 124.030900, UTC_TIMESTAMP()),
+  (NULL, 'Sabang BDRRM Team B',    'Rescue',  1, 10.497100, 124.031500, 10.497100, 124.031500, UTC_TIMESTAMP()),
+  (NULL, 'Barangay Tanod Patrol 1','Patrol',  1, 10.497800, 124.030600, 10.497800, 124.030600, UTC_TIMESTAMP()),
+  (NULL, 'BHERT Medical Team',     'Medical', 1, 10.496900, 124.031100, 10.496900, 124.031100, UTC_TIMESTAMP());
 
--- Evacuation sites used by Cotcot residents (names from news and DSWD reports).
--- The map positions are APPROXIMATE: confirm each one in the app (Evacuation Centers > Edit > tap the map).
--- Capacity of Tiltilon Elementary School is based on the 509 evacuees it housed during Typhoon Tino;
--- the other two capacities are placeholders to be replaced with the real figures.
+-- Evacuation sites for Brgy. Sabang. Danao City built an evacuation center in Barangay Sabang (SunStar report);
+-- CTU Danao Campus is also in Sabang. The map positions and capacities below are APPROXIMATE placeholders:
+-- confirm each one in the app (Evacuation Centers > Edit > tap the map) and replace the capacities with real figures.
 INSERT INTO evacuation_centers (name, address, latitude, longitude, capacity, occupancy, updated_at) VALUES
-  ('Tiltilon Elementary School', 'Sitio Tiltilon, Brgy. Cotcot, Liloan', 10.431000, 124.004500, 500, 0, UTC_TIMESTAMP()),
-  ('Cotcot Gym',                 'Brgy. Cotcot, Liloan',                  10.427500, 124.003000, 200, 0, UTC_TIMESTAMP()),
-  ('Purok Mansanitas Gym',       'Purok Mansanitas, Brgy. Cotcot, Liloan',10.429500, 123.999500, 150, 0, UTC_TIMESTAMP());
+  ('Sabang Evacuation Center',        'Brgy. Sabang, Danao City',  10.498500, 124.032000, 500, 0, UTC_TIMESTAMP()),
+  ('CTU Danao Campus',                'Brgy. Sabang, Danao City',  10.496500, 124.029500, 300, 0, UTC_TIMESTAMP()),
+  ('Sabang Barangay Hall and Gym',    'Brgy. Sabang, Danao City',  10.497300, 124.031100, 200, 0, UTC_TIMESTAMP());
 
 -- The alert level starts at GREEN
 INSERT INTO alert_updates (level_id, note, issued_by, issued_at)
-VALUES (1, 'Normal conditions in Brgy. Cotcot.', 2, UTC_TIMESTAMP());
-
--- Emergency contacts. Only numbers confirmed from public sources are filled in.
--- The others say "Not yet added": an Admin enters the real numbers on the Contacts page.
-INSERT INTO contact_categories (name, icon, sort_order) VALUES
-  ('Emergency Hotlines', 'Phone', 1),
-  ('Barangay and Municipal Offices', 'Users', 2),
-  ('Police', 'ShieldAlert', 3),
-  ('Fire Protection', 'Flame', 4),
-  ('Health and Ambulance', 'HeartPulse', 5);
-
-INSERT INTO emergency_contacts (category_id, name, role_title, phone, is_hotline) VALUES
-  (1, 'National Emergency Hotline', 'Police, fire, and medical emergencies', '911', 1),
-  (1, 'Cebu Provincial DRRMO', 'Provincial disaster office (verify before use)', '888-2300', 0),
-  (2, 'Brgy. Cotcot Barangay Hall', 'Barangay Captain and Councilors', 'Not yet added', 0),
-  (2, 'Liloan MDRRMO', 'Municipal disaster risk reduction office', 'Not yet added', 0),
-  (3, 'Liloan Municipal Police Station', 'Peace and order, crime reports', 'Not yet added', 0),
-  (4, 'Liloan Fire Station (BFP)', 'Fires and rescue', 'Not yet added', 0),
-  (5, 'Liloan Rural Health Unit', 'Medical help and first aid', 'Not yet added', 0),
-  (5, 'Ambulance Service', 'Patient transport', 'Not yet added', 0);
+VALUES (1, 'Normal conditions in Brgy. Sabang.', 2, UTC_TIMESTAMP());

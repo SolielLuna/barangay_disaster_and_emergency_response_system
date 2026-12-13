@@ -12,7 +12,6 @@ import responderRoutes from './routes/responders.js'
 import shelterRoutes from './routes/shelters.js'
 import hazardZoneRoutes from './routes/hazardZones.js'
 import alertRoutes from './routes/alerts.js'
-import contactRoutes from './routes/contacts.js'
 
 const app = express()
 
@@ -38,7 +37,6 @@ app.use('/api', responderRoutes) // /responders, /simulation
 app.use('/api/shelters', shelterRoutes)
 app.use('/api/hazard-zones', hazardZoneRoutes)
 app.use('/api', alertRoutes) // /alert, /alert-levels, /broadcasts
-app.use('/api/contacts', contactRoutes)
 
 app.use(notFound)
 app.use(errorHandler)

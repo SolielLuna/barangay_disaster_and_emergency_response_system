@@ -104,7 +104,7 @@ export default function IncidentForm({ initial, submitLabel = 'Submit report', o
         {errors.pos && <p className="note note--err">{errors.pos}</p>}
 
         <FormField label="Landmark or address (optional)" htmlFor="place">
-          <input id="place" type="text" maxLength={150} value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Example: beside Cotcot Gym" />
+          <input id="place" type="text" maxLength={150} value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Example: beside CTU Danao Campus" />
         </FormField>
 
         {serverError && <div className="form-error" role="alert">{serverError}</div>}

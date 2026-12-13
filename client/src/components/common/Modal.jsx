@@ -1,6 +1,9 @@
+import { createPortal } from 'react-dom'
+
 // A window on top of the page. Props: title, onClose, children.
 export default function Modal({ title, onClose, children }) {
-  return (
+  // Rendered directly in <body> so nothing on the page behind can stack over it.
+  return createPortal(
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={title}>
       <div className="modal modal--wide">
         <div className="shelters__row">
@@ -9,6 +12,7 @@ export default function Modal({ title, onClose, children }) {
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

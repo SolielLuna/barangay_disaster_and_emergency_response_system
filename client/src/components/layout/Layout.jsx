@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
-  LayoutDashboard, Map, TriangleAlert, ClipboardList, Radio, Megaphone, Phone, Users,
+  LayoutDashboard, Map, TriangleAlert, ClipboardList, Radio, Megaphone, Users,
   Menu, X, ShieldCheck, BookOpen, LogOut, Home, Layers,
 } from 'lucide-react'
 import { NAV_ITEMS, ROLE_LABELS } from '../../config/constants.js'
@@ -11,7 +11,7 @@ import { useAlerts } from '../../context/AlertsContext.jsx'
 import { useIncidents } from '../../context/IncidentsContext.jsx'
 import { useShelters } from '../../context/SheltersContext.jsx'
 
-const icons = { LayoutDashboard, Map, TriangleAlert, ClipboardList, Radio, Megaphone, Phone, Users, BookOpen, Home, Layers }
+const icons = { LayoutDashboard, Map, TriangleAlert, ClipboardList, Radio, Megaphone, Users, BookOpen, Home, Layers }
 
 // The frame around every page: sidebar, top bar, and the red bar for server problems.
 export default function Layout() {

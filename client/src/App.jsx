@@ -1,8 +1,7 @@
 import { Routes, Route } from 'react-router-dom'
 import Layout from './components/layout/Layout.jsx'
 import { RequireAuth, RequirePermission } from './components/layout/Guards.jsx'
-import LoginPage from './pages/LoginPage.jsx'
-import RegisterPage from './pages/RegisterPage.jsx'
+import AuthPage from './pages/AuthPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import MapPage from './pages/MapPage.jsx'
 import ReportPage from './pages/ReportPage.jsx'
@@ -12,7 +11,6 @@ import TrackingPage from './pages/TrackingPage.jsx'
 import SheltersPage from './pages/SheltersPage.jsx'
 import HazardZonesPage from './pages/HazardZonesPage.jsx'
 import AlertsPage from './pages/AlertsPage.jsx'
-import ContactsPage from './pages/ContactsPage.jsx'
 import InstructionsPage from './pages/InstructionsPage.jsx'
 import UsersPage from './pages/UsersPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
@@ -23,8 +21,8 @@ const Guard = ({ perm, children }) => <RequirePermission perm={perm}>{children}<
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/login" element={<AuthPage />} />
+      <Route path="/register" element={<AuthPage />} />
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
           <Route path="/" element={<DashboardPage />} />
@@ -36,7 +34,6 @@ export default function App() {
           <Route path="/shelters" element={<Guard perm="monitorShelters"><SheltersPage /></Guard>} />
           <Route path="/hazard-zones" element={<Guard perm="manageHazardZones"><HazardZonesPage /></Guard>} />
           <Route path="/alerts" element={<Guard perm="viewAlerts"><AlertsPage /></Guard>} />
-          <Route path="/contacts" element={<Guard perm="viewContacts"><ContactsPage /></Guard>} />
           <Route path="/instructions" element={<Guard perm="viewInstructions"><InstructionsPage /></Guard>} />
           <Route path="/users" element={<Guard perm="manageUsers"><UsersPage /></Guard>} />
           <Route path="*" element={<NotFoundPage />} />

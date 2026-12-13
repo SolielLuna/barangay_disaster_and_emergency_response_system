@@ -2,7 +2,7 @@
 
 **BDRS** (Barangay Disaster and Emergency Response System)
 
-A hazard reporting, evacuation map, and emergency response system for **Brgy. Cotcot, Municipality of Liloan, Cebu**.
+A hazard reporting, evacuation map, and emergency response system for **Brgy. Sabang, Danao City, Cebu** (the barangay where CTU Danao Campus is located).
 
 Residents report hazards with their location. Barangay officers verify the reports, assign responders, and publish alerts. Responders follow real road routes to the incident while everyone watches the progress on a map.
 
@@ -10,13 +10,13 @@ Residents report hazards with their location. Barangay officers verify the repor
 
 ## What it does
 
-- **Hazard reporting:** a resident reports a flood, fire, landslide, earthquake, road accident, or other hazard with a description, urgency, photo, and location (device GPS or a tap on the map). Only locations inside Brgy. Cotcot are accepted.
+- **Hazard reporting:** a resident reports a flood, fire, landslide, earthquake, road accident, or other hazard with a description, urgency, photo, and location (device GPS or a tap on the map). Only locations inside Brgy. Sabang are accepted.
 - **Evacuation map:** an OpenStreetMap map locked to the barangay boundary. It shows hazard zones by severity, evacuation centers with capacity and Available / Nearly Full / Full status, reported incidents, responders, and walking routes that follow real roads.
 - **Live incident tracking:** every report moves through Reported, Verified, Assigned, En Route, On Scene, Resolved. An officer verifies and assigns. The assigned responder then confirms each step: accepts the assignment, starts En Route, confirms arrival, and confirms the incident is resolved. Officers see each confirmation. The responder travels along a real road route.
 - **Register and sign in:** residents create their own account on the Register page (it is always a Resident account). Officers, Responders, and Admins are created by an Admin.
 - **Role-based access:** Admin, Officer, Responder, and Resident each see and do different things. The server checks permissions on every request.
-- **Alerts and broadcasts:** four alert levels (GREEN, YELLOW, ORANGE, RED), announcements, and an emergency contacts directory.
-- **Management screens:** Admins and Officers manage evacuation centers, hazard zones, contacts, and users.
+- **Alerts and broadcasts:** four alert levels (GREEN, YELLOW, ORANGE, RED) and announcements.
+- **Management screens:** Admins and Officers manage evacuation centers, hazard zones, and users.
 
 ## Technologies used
 
@@ -32,9 +32,9 @@ Residents report hazards with their location. Barangay officers verify the repor
 ## Emerging technology
 
 1. **Web mapping with geolocation (GIS).** The map uses Leaflet and OpenStreetMap, the browser Geolocation API for the user's position, and the barangay boundary polygon from OpenStreetMap. The boundary keeps reports inside the barangay and shades everything outside it. This helps residents report exactly where a hazard is, and helps officers see all reports in one place.
-2. **Road routing.** When a responder is dispatched, the server asks a routing engine for the fastest road route from the responder's base to the incident. The responder then moves along that route, so the path follows roads and highways, not a straight line. Residents also get a walking route to the nearest evacuation center. This helps people reach safety by paths they can really use.
+2. **Road routing and live GPS tracking.** When a responder is dispatched, the server asks a routing engine for the fastest road route from the responder's position to the incident. The responder's phone or laptop then sends its real GPS position to the server every 3 seconds, and officers and residents see the marker move on the map.
 
-How tracking works: the route comes from a real routing service, but the responder's movement along it is a **simulation** (the server moves a marker along the route at the route's own speed). It is not live GPS from a phone.
+How tracking works: the route comes from a real routing service. A responder who presses **Share live location** on the Tracking page sends real GPS from the device (browser Geolocation API), and everyone sees that position, the distance left, and the ETA. If a responder is not sharing GPS (or the GPS stops for 15 seconds), the server **simulates** the movement along the same road route, so the system can still be demonstrated indoors. The page always says whether a position is *Live GPS* or *Simulated*. Live GPS needs HTTPS or `localhost`, and the page must stay open on the responder's device.
 
 ## How to run it
 
@@ -65,10 +65,10 @@ Internet is needed for the map tiles and the road routes.
 
 | Role | Email |
 |---|---|
-| Resident | resident@cotcot.demo |
-| Responder | responder@cotcot.demo |
-| Officer | officer@cotcot.demo |
-| Admin | admin@cotcot.demo |
+| Resident | resident@sabang.demo |
+| Responder | responder@sabang.demo |
+| Officer | officer@sabang.demo |
+| Admin | admin@sabang.demo |
 
 ## Screenshots
 
@@ -119,10 +119,10 @@ bdrs/
 | Login and register | `POST /api/auth/login`, `POST /api/auth/register`, `GET /api/auth/me` |
 | Incidents (main table) | `GET /api/incidents`, `GET /api/incidents/:ref`, `POST /api/incidents`, `PUT /api/incidents/:ref`, `DELETE /api/incidents/:ref` |
 | Incident steps | `POST /api/incidents/:ref/verify`, `/assign`, `/dispatch`, `/on-scene`, `/resolve`, `GET /api/incidents/:ref/route` |
-| Responders | `GET /api/responders`, `PATCH /api/responders/:id/availability`, `GET/PUT /api/simulation` |
+| Responders | `GET /api/responders`, `PATCH /api/responders/:id/availability`, `PUT/DELETE /api/responders/:id/location` (live GPS), `GET/PUT /api/simulation` |
 | Map | `GET /api/barangay`, `GET /api/route`, shelters and hazard zones (`GET`, `GET :id`, `POST`, `PUT`, `DELETE`) |
 | Alerts | `GET /api/alert`, `POST /api/alert`, `GET /api/alert-levels`, broadcasts (`GET`, `POST`, `DELETE`) |
-| Contacts and users | contacts (`GET`, `POST`, `PUT`, `DELETE`), users (`GET`, `POST`, `PATCH`, `DELETE`), `GET /api/permissions` |
+| Users | users (`GET`, `POST`, `PATCH`, `DELETE`), `GET /api/permissions` |
 
 Status codes used: 200, 201, 204 (deletes), 400 (invalid data, with a message), 401, 403, 404, 409, 429, 503, 500.
 
@@ -130,7 +130,7 @@ Status codes used: 200, 201, 204 (deletes), 400 (invalid data, with a message), 
 
 | Requirement | Where |
 |---|---|
-| ERD with 3+ tables, primary keys, foreign keys | `docs/ERD.md` and the diagram `docs/ERD.png` (18 tables) |
+| ERD with 3+ tables, primary keys, foreign keys | `docs/ERD.md` and the diagram `docs/ERD.png` (16 tables) |
 | `schema.sql` with database, tables, sample data | `database/schema.sql` |
 | Full CRUD on the main table | `server/src/routes/incidents.js` |
 | A query with a JOIN | incidents with hazard types and statuses (`server/src/services/incidents.js`) and others |
@@ -140,13 +140,13 @@ Status codes used: 200, 201, 204 (deletes), 400 (invalid data, with a message), 
 | Form to add and edit, with error messages | `components/incidents/IncidentForm.jsx` |
 | Delete with confirmation | `components/common/ConfirmDialog.jsx` |
 | Loading, error, and nothing-found messages | `components/common/States.jsx` |
-| Search or filter | incident filters, contacts and shelters search |
+| Search or filter | incident filters, shelters search |
 | Responsive design | `client/src/styles/responsive.css` |
 | Emerging technology | maps, geolocation, road routing (see above) |
 
 ## Notes and limits
 
-- Responder movement is simulated along real road routes. It is not live phone GPS.
+- Live GPS works only while the responder's page is open and the device has signal. Without GPS, the responder's movement is simulated along the real road route.
 - The evacuation center positions are approximate. Confirm them in the app (Evacuation Centers, Edit, tap the map).
 - Emergency numbers marked "Not yet added" must be filled in by an Admin with the barangay's real numbers.
 - There are no SMS or push notifications.

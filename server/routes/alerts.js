@@ -72,17 +72,4 @@ router.delete('/broadcasts/:id', authRequired, requirePerm('manageBroadcasts'), 
   res.json({ ok: true })
 }))
 
-// BR-31: emergency contacts grouped by category
-router.get('/contacts', authRequired, asyncHandler(async (req, res) => {
-  const [cats] = await pool.query('SELECT category_id AS id, name, icon FROM contact_categories ORDER BY sort_order')
-  const [contacts] = await pool.query(
-    'SELECT category_id AS categoryId, name, role_title AS role, phone, is_hotline AS hotline FROM emergency_contacts ORDER BY contact_id'
-  )
-  res.json(cats.map((c) => ({
-    title: c.name,
-    icon: c.icon,
-    items: contacts.filter((x) => x.categoryId === c.id).map((x) => ({ name: x.name, role: x.role, phone: x.phone, hotline: !!x.hotline })),
-  })))
-}))
-
 export default router

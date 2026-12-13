@@ -1,9 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { api } from '../api/client.js'
 import { useAuth } from './AuthContext.jsx'
 
 // Incidents and responders come from the server (MySQL). The server also runs the SIMULATED
-// responder movement along real road routes; this file asks for fresh data every 2 seconds.
+// responder movement along real road routes, for responders who are not sharing GPS. A responder who
+// turns on "Share live location" sends real GPS from the device instead. This file asks for fresh data every 2 seconds.
 const POLL_MS = 2000
 const IncidentsContext = createContext(null)
 
@@ -14,6 +15,72 @@ export function IncidentsProvider({ children }) {
   const [speed, setSpeed] = useState(1)
   const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState('')
+
+  // LIVE GPS (responders only): while sharing is on, the browser's position is sent to the server every 3 seconds.
+  const responderId = user?.responderId
+  const [sharing, setSharingState] = useState(false)
+  const [gps, setGps] = useState({ accuracy: null, sentAt: null, error: '' })
+  const lastFix = useRef(null)
+  const shareKey = responderId ? `bdrs.share.${responderId}` : null
+
+  useEffect(() => {
+    let on = false
+    try { on = !!shareKey && localStorage.getItem(shareKey) === '1' } catch { /* ignore */ }
+    setSharingState(on)
+  }, [shareKey])
+
+  const setSharing = (on) => {
+    setSharingState(on)
+    try { if (shareKey) localStorage.setItem(shareKey, on ? '1' : '0') } catch { /* ignore */ }
+    if (!on && responderId) api.del(`/api/responders/${responderId}/location`).catch(() => {})
+    if (!on) setGps({ accuracy: null, sentAt: null, error: '' })
+  }
+
+  const sendFix = useCallback(async (fix) => {
+    await api.put(`/api/responders/${responderId}/location`, fix)
+  }, [responderId])
+
+  useEffect(() => {
+    if (!sharing || !responderId) return undefined
+    if (!navigator.geolocation || !window.isSecureContext) {
+      setGps({ accuracy: null, sentAt: null, error: 'Live GPS needs a secure page (HTTPS or localhost) and a device with location.' })
+      return undefined
+    }
+    lastFix.current = null
+    const watch = navigator.geolocation.watchPosition(
+      (pos) => { lastFix.current = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy } },
+      (err) => setGps((g) => ({ ...g, error: err.code === 1 ? 'Location permission was denied. Allow it in the browser.' : 'Could not read the device location.' })),
+      { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 }
+    )
+    // Send the latest fix every 3 seconds, even when the responder is standing still.
+    const timer = setInterval(async () => {
+      const fix = lastFix.current
+      if (!fix) return
+      try {
+        await sendFix(fix)
+        setGps({ accuracy: Math.round(fix.accuracy), sentAt: Date.now(), error: '' })
+      } catch (err) {
+        setGps((g) => ({ ...g, error: err.message }))
+      }
+    }, 3000)
+    return () => {
+      navigator.geolocation.clearWatch(watch)
+      clearInterval(timer)
+    }
+  }, [sharing, responderId, sendFix])
+
+  // One fresh position right before the trip starts, so the road route begins where the responder really is.
+  const shareNow = () => new Promise((resolve) => {
+    if (!sharing || !responderId || !navigator.geolocation) return resolve()
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try { await sendFix({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy }) } catch { /* the trip still starts */ }
+        resolve()
+      },
+      () => resolve(),
+      { enableHighAccuracy: true, timeout: 8000 }
+    )
+  })
 
   const refresh = useCallback(async () => {
     try {
@@ -73,7 +140,7 @@ export function IncidentsProvider({ children }) {
   // The assigned responder makes these four confirmations, in this order.
   const acceptAssignment = (ref) => act(() => api.post(`/api/incidents/${ref}/accept`))
   const declineAssignment = (ref) => act(() => api.post(`/api/incidents/${ref}/decline`))
-  const startEnRoute = (ref) => act(() => api.post(`/api/incidents/${ref}/dispatch`))
+  const startEnRoute = (ref) => act(async () => { await shareNow(); await api.post(`/api/incidents/${ref}/dispatch`) })
   const confirmArrival = (ref) => act(() => api.post(`/api/incidents/${ref}/on-scene`))
   const confirmResolved = (ref) => act(() => api.post(`/api/incidents/${ref}/resolve`))
   const setAvailability = (id, available) => act(() => api.patch(`/api/responders/${id}/availability`, { available }))
@@ -82,7 +149,7 @@ export function IncidentsProvider({ children }) {
   return (
     <IncidentsContext.Provider
       value={{
-        incidents, responders, speed, loaded, error, setSpeed: changeSpeed,
+        incidents, responders, speed, loaded, error, setSpeed: changeSpeed, sharing, setSharing, gps,
         addIncident, updateIncident, deleteIncident,
         verifyIncident, assignResponder, acceptAssignment, declineAssignment, startEnRoute, confirmArrival, confirmResolved, setAvailability,
       }}

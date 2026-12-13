@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Siren, UserRoundCheck, Home, CircleCheck, MapPin, TriangleAlert, Phone, BookOpen } from 'lucide-react'
+import { Siren, UserRoundCheck, Home, CircleCheck, MapPin, TriangleAlert, BookOpen } from 'lucide-react'
 import AlertBanner from '../components/alerts/AlertBanner.jsx'
 import BroadcastItem from '../components/alerts/BroadcastItem.jsx'
 import ResponderUpdates from '../components/incidents/ResponderUpdates.jsx'
@@ -45,7 +45,6 @@ export default function DashboardPage() {
       <div className="actions">
         {can('submitReport') && <Link to="/report" className="btn btn--danger"><TriangleAlert size={18} /> Report a hazard</Link>}
         {can('useMap') && <Link to="/map" className="btn"><MapPin size={18} /> Find evacuation center</Link>}
-        {can('viewContacts') && <Link to="/contacts" className="btn btn--ghost"><Phone size={18} /> Emergency contacts</Link>}
         {can('viewInstructions') && <Link to="/instructions" className="btn btn--ghost"><BookOpen size={18} /> Emergency instructions</Link>}
       </div>
 

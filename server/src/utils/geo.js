@@ -25,6 +25,21 @@ export function pointAlongPath(path, meters) {
   return { lat: last[0], lng: last[1] }
 }
 
+// How many meters along the path the point nearest to `pos` ({ lat, lng }) is.
+export function progressAlongPath(path, pos) {
+  let nearest = 0
+  let best = Infinity
+  path.forEach((p, i) => {
+    const d = distanceMeters({ lat: p[0], lng: p[1] }, pos)
+    if (d < best) { best = d; nearest = i }
+  })
+  let meters = 0
+  for (let i = 1; i <= nearest; i++) {
+    meters += distanceMeters({ lat: path[i - 1][0], lng: path[i - 1][1] }, { lat: path[i][0], lng: path[i][1] })
+  }
+  return meters
+}
+
 // Is the point inside a ring of [lng, lat] pairs (GeoJSON order)?
 function inRing(ring, lat, lng) {
   let inside = false
