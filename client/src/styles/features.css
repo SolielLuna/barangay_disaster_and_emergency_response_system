@@ -183,6 +183,7 @@
 .login-wrap { min-height: 100%; display: grid; place-items: center; padding: 20px; background: var(--navy); }
 .login-card { background: #fff; border-radius: 14px; padding: 28px; width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
 .login-brand { display: flex; align-items: center; gap: 12px; color: var(--navy); }
+.login-seal { width: 56px; height: 56px; flex: 0 0 56px; object-fit: contain; }
 .login-brand strong { display: block; font-size: 22px; }
 .login-brand span { font-size: 13px; color: var(--muted); }
 .login-card .field { margin-bottom: 0; }
