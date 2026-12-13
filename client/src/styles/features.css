@@ -240,6 +240,7 @@
 .pw-wrap { position: relative; }
 .pw-wrap input { padding-right: 44px; }
 .pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 34px; height: 34px; border: 0; background: transparent; color: var(--muted); border-radius: 6px; cursor: pointer; }
+
 .pw-toggle:hover { color: var(--navy); background: rgba(0,0,0,.05); }
 
 
@@ -253,3 +254,4 @@
 .feed li { display: flex; flex-direction: column; gap: 2px; border-left: 4px solid var(--green); padding: 2px 0 2px 12px; font-size: 14px; }
 .feed small { color: var(--muted); }
 .assign-alert { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: #fff4e0; border: 1px solid #f0c987; border-radius: 10px; padding: 12px 16px; }
+
